@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Berita Acara - ULTG Madiun</title>
+  <style>
+    :root { --pln-blue: #003b73; --pln-light: #e8f1fa; --border: #cbd5e1; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; padding: 0; color: #1e293b; }
+    header { background: var(--pln-blue); color: white; padding: 14px 20px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.5px; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .container { max-width: 800px; margin: 20px auto; background: white; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h2 { color: var(--pln-blue); font-size: 1.2rem; border-bottom: 2px solid var(--pln-light); padding-bottom: 8px; margin-top: 24px; }
+    h2:first-child { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .note { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+    .signer-card { border: 1px solid var(--border); padding: 16px; border-radius: 8px; margin-bottom: 16px; background: #f8fafc; position: relative; }
+    .signer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; color: var(--pln-blue); }
+    canvas.sig-pad { border: 1px dashed #94a3b8; background: white; border-radius: 6px; width: 100%; height: 140px; touch-action: none; cursor: crosshair; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .btn-primary { background: var(--pln-blue); color: white; font-size: 1rem; padding: 12px 20px; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .actions { display: flex; gap: 12px; margin-top: 24px; }
+    #statusMsg { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>PT PLN (PERSERO)</h1>
+  <p>UPT MADIUN | ULTG MADIUN</p>
+</header>
+
+<div class="container">
+  <form id="baForm">
+    <h2>Buat Berita Acara</h2>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="ultg">Unit Layanan (ULTG)</label>
+        <select id="ultg" required>
+          <option value="ULTG Madiun">ULTG Madiun</option>
+          <option value="ULTG Babat">ULTG Babat</option>
+          <option value="ULTG Kediri">ULTG Kediri</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tanggal">Tanggal</label>
+        <input type="date" id="tanggal" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="lokasi">Lokasi / Gardu Induk</label>
+      <input type="text" id="lokasi" placeholder="Contoh: GI Madiun" required>
+    </div>
+
+    <div class="form-group">
+      <label for="jenisKegiatan">Jenis Kegiatan</label>
+      <input type="text" id="jenisKegiatan" placeholder="Masukkan jenis kegiatan" required>
+    </div>
+
+    <div class="form-group">
+      <label for="uraian">Uraian Berita Acara</label>
+      <textarea id="uraian" placeholder="Tuliskan detail pelaksanaan kegiatan..." required></textarea>
+      <div class="note">Kalimat penutup otomatis disertakan setelah uraian kegiatan.</div>
+    </div>
+
+    <h2>Penandatangan</h2>
+    <div id="signersContainer"></div>
+    <button type="button" class="btn btn-secondary" onclick="addSigner()">+ Tambah Penandatangan</button>
+
+    <h2>Dokumentasi Foto</h2>
+    <div class="form-group">
+      <label for="fotos">Pilih Foto (maksimal 20 foto)</label>
+      <input type="file" id="fotos" accept="image/*" multiple>
+      <div class="note">Foto dikompres otomatis sebelum dikirim ke Google Drive.</div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" id="submitBtn" class="btn btn-primary">Simpan Berita Acara</button>
+      <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+    </div>
+    <div id="statusMsg"></div>
+  </form>
+</div>
+
+<script>
+  // URL Web App Google Apps Script Anda
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzd-4ZFcxdA52y-khGSW_ISaIA4-0uQrwos3CYbmwqSmq8Ky6kFUWQ6iWIt9Wf6jOLJRQ/exec';
+
+  // Set tanggal hari ini secara default
+  document.getElementById('tanggal').valueAsDate = new Date();
+
+  let signerCount = 0;
+
+  function addSigner() {
+    signerCount++;
+    const id = signerCount;
+    const container = document.getElementById('signersContainer');
+    const div = document.createElement('div');
+    div.className = 'signer-card';
+    div.id = `signer-${id}`;
+    div.innerHTML = `
+      <div class="signer-header">
+        <span>Penandatangan ${id}</span>
+        <button type="button" class="btn btn-danger" onclick="removeSigner(${id})">Hapus</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Jabatan</label>
+          <input type="text" class="sig-jabatan" placeholder="Contoh: Team Leader K3L" required>
+        </div>
+        <div class="form-group">
+          <label>Nama</label>
+          <input type="text" class="sig-nama" placeholder="Nama lengkap" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tanda Tangan</label>
+        <canvas id="canvas-${id}" class="sig-pad"></canvas>
+        <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-secondary" onclick="clearCanvas(${id})">Hapus Coretan</button>
+          <input type="file" accept="image/*" onchange="uploadSigImage(event, ${id})" style="font-size:0.8rem;">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+    initCanvas(`canvas-${id}`);
+  }
+
+  function removeSigner(id) {
+    const el = document.getElementById(`signer-${id}`);
+    if (el) el.remove();
+  }
+
+  function initCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth || 600;
+    canvas.height = 140;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000';
+
+    let drawing = false;
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    };
+
+    const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+    const move = (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+    const end = () => { drawing = false; };
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
+  }
+
+  function clearCanvas(id) {
+    const canvas = document.getElementById(`canvas-${id}`);
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function uploadSigImage(event, id) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.getElementById(`canvas-${id}`);
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Kompresi foto sebelum dikirim
+  function compressImage(file, maxWidth = 1024, quality = 0.75) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Submit Form ke Google Apps Script
+  document.getElementById('baForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    const fotoInput = document.getElementById('fotos');
+    if (fotoInput.files.length > 20) {
+      alert('Maksimal 20 foto yang dapat diunggah.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Mengompres & Mengirim Data...';
+    statusMsg.style.display = 'none';
+
+    try {
+      // Kumpulkan data penandatangan
+      const penandatangan = [];
+      document.querySelectorAll('.signer-card').forEach(card => {
+        const jabatan = card.querySelector('.sig-jabatan').value;
+        const nama = card.querySelector('.sig-nama').value;
+        const canvas = card.querySelector('canvas');
+        penandatangan.push({
+          jabatan,
+          nama,
+          ttdBase64: canvas.toDataURL('image/png')
+        });
+      });
+
+      // Kompres semua foto
+      const fotos = [];
+      for (let file of fotoInput.files) {
+        const compressed = await compressImage(file);
+        fotos.push(compressed);
+      }
+
+      const payload = {
+        ultg: document.getElementById('ultg').value,
+        tanggal: document.getElementById('tanggal').value,
+        lokasi: document.getElementById('lokasi').value,
+        jenisKegiatan: document.getElementById('jenisKegiatan').value,
+        uraian: document.getElementById('uraian').value,
+        penandatangan,
+        fotos
+      };
+
+      // Kirim ke GAS Web App (text/plain untuk menghindari preflight CORS)
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      statusMsg.style.display = 'block';
+      if (result.status === 'success') {
+        statusMsg.style.background = '#dcfce7';
+        statusMsg.style.color = '#166534';
+        statusMsg.textContent = `Berhasil! Nomor BA: ${result.noBA}`;
+      } else {
+        throw new Error(result.message);
+      }
+    } catch (err) {
+      statusMsg.style.display = 'block';
+      statusMsg.style.background = '#fee2e2';
+      statusMsg.style.color = '#991b1b';
+      statusMsg.textContent = 'Gagal menyimpan: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Berita Acara';
+    }
+  });
+
+  function resetForm() {
+    document.getElementById('baForm').reset();
+    document.getElementById('tanggal').valueAsDate = new Date();
+    document.getElementById('signersContainer').innerHTML = '';
+    signerCount = 0;
+    addSigner();
+    addSigner();
+  }
+
+  // Inisialisasi 2 penandatangan default seperti tampilan script
+  addSigner();
+  addSigner();
+</script>
+</body>
+</html>
