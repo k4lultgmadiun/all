@@ -192,7 +192,7 @@
           <div class="panel-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h2 class="h5 fw-bold mb-0">Dashboard Monitoring Inventaris K3</h2>
-              <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatSemuaDataAPD()">Refresh</button>
+              <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatSemuaDataAPD(true)">Refresh</button>
             </div>
             <div class="row g-3 mb-3">
               <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Inventaris</div><div class="kpi-value" id="dashTotal">0</div></div></div>
@@ -243,7 +243,7 @@
           <div class="panel-card">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <h2 class="h5 fw-bold mb-0">Daftar Seluruh Alat Kerja K3</h2>
-              <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatSemuaDataAPD()">Refresh Data</button>
+              <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatSemuaDataAPD(true)">Refresh Data</button>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-4"><input type="search" id="cariDaftarAlat" class="form-control" placeholder="Cari nama barang, merk, SN, GI..." oninput="renderDaftarAlatTersaring()"></div>
@@ -404,13 +404,20 @@
       cekExpiredOtomatisKondisi(); cekDuplikasiLangsung();
     }
 
-    async function muatMasterBarang(selected = '') {
+    async function muatMasterBarang(selected = '', force = false) {
+      const apply = (data) => {
+        daftarMasterBarang = data || [];
+        const sel = document.getElementById('namaBarang');
+        const keepVal = selected || sel.value;
+        sel.innerHTML = '<option value="">-- Pilih Nama Barang --</option>' +
+          daftarMasterBarang.map(r => `<option value="${esc(r.namaBarang)}" ${r.namaBarang === keepVal ? 'selected' : ''}>${esc(r.namaBarang)}</option>`).join('');
+        document.getElementById('pilihItemEdit').innerHTML = daftarMasterBarang.map(r =>
+          `<option value="${r.rowNumber}" data-nama="${esc(r.namaBarang)}" data-kat="${esc(r.kategori)}">${esc(r.kode + ' - ' + r.namaBarang)}</option>`
+        ).join('');
+      };
       try {
-        const res = await callApi({ action: 'get_master_barang' });
-        daftarMasterBarang = res.data || [];
-        document.getElementById('namaBarang').innerHTML = '<option value="">-- Pilih Nama Barang --</option>' +
-          daftarMasterBarang.map(r => `<option value="${esc(r.namaBarang)}" ${r.namaBarang === selected ? 'selected' : ''}>${esc(r.namaBarang)}</option>`).join('');
-        document.getElementById('pilihItemEdit').innerHTML = daftarMasterBarang.map(r => `<option value="${r.rowNumber}" data-nama="${esc(r.namaBarang)}" data-kat="${esc(r.kategori)}">${esc(r.kode + ' - ' + r.namaBarang)}</option>`).join('');
+        const data = await fetchWithCache_('master_barang', { action: 'get_master_barang' }, { force, onUpdate: apply });
+        apply(data);
       } catch (e) {}
     }
 
@@ -431,12 +438,13 @@
       const nama = document.getElementById('inputNamaBarangBaru').value.trim(); if (!nama) return;
       const res = await callApi({ action: 'simpan_master_barang', namaBarang: nama, kategori: document.getElementById('inputKategoriBaru').value.trim() });
       document.getElementById('notifMaster').textContent = res.message;
-      if (res.status === 'success') { muatMasterBarang(nama); document.getElementById('inputNamaBarangBaru').value = ''; }
+      if (res.status === 'success') { muatMasterBarang(nama, true); document.getElementById('inputNamaBarangBaru').value = ''; }
     }
     async function simpanMasterEdit() {
-      const res = await callApi({ action: 'edit_master_barang', rowNumber: document.getElementById('pilihItemEdit').value, namaBarang: document.getElementById('inputNamaBarangEdit').value.trim(), kategori: document.getElementById('inputKategoriEdit').value.trim() });
+      const namaEdit = document.getElementById('inputNamaBarangEdit').value.trim();
+      const res = await callApi({ action: 'edit_master_barang', rowNumber: document.getElementById('pilihItemEdit').value, namaBarang: namaEdit, kategori: document.getElementById('inputKategoriEdit').value.trim() });
       document.getElementById('notifMaster').textContent = res.message;
-      if (res.status === 'success') muatMasterBarang(document.getElementById('inputNamaBarangEdit').value.trim());
+      if (res.status === 'success') muatMasterBarang(namaEdit, true);
     }
 
     function apdUpdatePhotoQuota() { document.getElementById('apdPhotoQuotaBadge').textContent = `${apdPhotos.length} / ${APD_MAX_PHOTOS} foto`; }
@@ -523,7 +531,7 @@
       setLoading(true);
       try {
         const res = await callApi({ action: 'hapus_apd', rowNumber: r.rowNumber });
-        if (res.status === 'success') await muatSemuaDataAPD(); else alert(res.message || 'Gagal menghapus.');
+        if (res.status === 'success') await muatSemuaDataAPD(true); else alert(res.message || 'Gagal menghapus.');
       } finally { setLoading(false); }
     }
 
@@ -543,20 +551,25 @@
         const st = document.getElementById('statusSubmit');
         st.className = res.status === 'success' ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
         st.textContent = res.message;
-        if (res.status === 'success') { batalEditMode(); await muatSemuaDataAPD(); if (isEdit) bukaTabApd('daftar'); }
+        if (res.status === 'success') { batalEditMode(); await muatSemuaDataAPD(true); if (isEdit) bukaTabApd('daftar'); }
       } finally { setLoading(false); }
     }
 
-    async function muatSemuaDataAPD() {
-      try {
-        const res = await callApi({ action: 'get_apd' });
-        daftarSeluruhAlat = res.data || [];
+    async function muatSemuaDataAPD(force = false) {
+      const apply = (data) => {
+        daftarSeluruhAlat = data || [];
         const listAkses = getAlatSesuaiScope_();
         const badge = document.getElementById('badgeTotalAlat');
         if (badge) badge.textContent = listAkses.length;
         document.getElementById('riwPilihAlat').innerHTML = '<option value="">-- Pilih alat --</option>' +
           listAkses.map(a => `<option value="${daftarSeluruhAlat.indexOf(a)}">${esc([a.namaBarang, a.merk, a.serialNumber].filter(Boolean).join(' | '))}</option>`).join('');
-        renderDaftarAlatTersaring(); renderDashboardMonitoring(); renderAnalisaData();
+        renderDaftarAlatTersaring();
+        renderDashboardMonitoring();
+        renderAnalisaData();
+      };
+      try {
+        const data = await fetchWithCache_('apd', { action: 'get_apd' }, { force, onUpdate: apply });
+        apply(data);
       } catch (e) {}
     }
 
@@ -611,10 +624,14 @@
     function bukaDetailAlat(idx) {
       const r = daftarSeluruhAlat[idx]; if (!r) return;
       document.getElementById('judulDetailAlat').textContent = r.namaBarang || 'Detail Alat';
-      const m = String(r.fotoUrl || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
-      const imgUrl = m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : r.fotoUrl;
+      const urls = String(r.fotoUrl || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const imgsHtml = urls.map(u => {
+        const m = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const imgUrl = m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : u;
+        return `<div class="detail-alat-foto-wrap"><img class="detail-alat-foto" src="${esc(imgUrl)}" alt="Foto"></div>`;
+      }).join('');
       const fields = [['No',r.no],['Pusat',r.pusat],['Unit Induk',r.unitInduk],['Unit Pelaksana',r.unitPelaksana],['Unit Layanan',r.unitLayanan],['Gardu Induk',r.garduInduk],['Merk',r.merk],['Tipe',r.tipe],['Serial Number',r.serialNumber],['Made In',r.madeIn],['Exp',r.exp],['Kondisi',r.kondisi],['Keterangan',r.keterangan]];
-      document.getElementById('isiDetailAlat').innerHTML = (imgUrl ? `<div class="detail-alat-foto-wrap"><img class="detail-alat-foto" src="${esc(imgUrl)}" alt="Foto"></div>` : '') +
+      document.getElementById('isiDetailAlat').innerHTML = imgsHtml +
         `<div class="detail-alat-grid">${fields.map(([k,v]) => `<div class="detail-alat-item"><div class="detail-alat-label">${esc(k)}</div><div class="detail-alat-value">${esc(v || '-')}</div></div>`).join('')}</div>`;
       document.getElementById('modalDetailAlat').classList.add('aktif');
     }
@@ -668,18 +685,22 @@
           petugas: userAktif.nama, fotoBase64, fotoName
         });
         document.getElementById('riwNotif').textContent = res.message;
-        if (res.status === 'success') { document.getElementById('formRiwayat').reset(); muatRiwayatPemeriksaan(); }
+        if (res.status === 'success') { document.getElementById('formRiwayat').reset(); muatRiwayatPemeriksaan(true); }
       } finally { setLoading(false); }
     }
 
-    async function muatRiwayatPemeriksaan() {
-      const res = await callApi({ action: 'get_riwayat' });
-      const data = res.data || [];
-      document.getElementById('tabelRiwayat').innerHTML = data.length ? data.map(r => `<tr>
-        <td>${esc(r.tanggal)}</td><td class="fw-semibold">${esc(r.namaBarang)}</td><td>${esc(r.serialNumber)}</td>
-        <td>${esc(r.jenis)}</td><td>${esc(r.kondisi)}</td><td>${esc(r.temuan)} ${esc(r.tindakan)}</td><td>${esc(r.petugas)}</td>
-        <td>${r.fotoUrl ? `<a href="${esc(r.fotoUrl)}" target="_blank">Lihat</a>` : '-'}</td>
-      </tr>`).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada riwayat.</td></tr>';
+    async function muatRiwayatPemeriksaan(force = false) {
+      const apply = (data) => {
+        document.getElementById('tabelRiwayat').innerHTML = (data && data.length) ? data.map(r => `<tr>
+          <td>${esc(r.tanggal)}</td><td class="fw-semibold">${esc(r.namaBarang)}</td><td>${esc(r.serialNumber)}</td>
+          <td>${esc(r.jenis)}</td><td>${esc(r.kondisi)}</td><td>${esc(r.temuan)} ${esc(r.tindakan)}</td><td>${esc(r.petugas)}</td>
+          <td>${r.fotoUrl ? `<a href="${esc(r.fotoUrl)}" target="_blank">Lihat</a>` : '-'}</td>
+        </tr>`).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada riwayat.</td></tr>';
+      };
+      try {
+        const data = await fetchWithCache_('riwayat', { action: 'get_riwayat' }, { force, onUpdate: apply });
+        apply(data);
+      } catch (e) {}
     }
 
     document.addEventListener('DOMContentLoaded', () => {
