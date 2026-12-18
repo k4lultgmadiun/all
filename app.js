@@ -210,6 +210,7 @@ function initPage(activePage, onReady) {
     userAktif = JSON.parse(raw);
     if (!userAktif || !userAktif.nip) { window.location.replace('index.html'); return; }
     renderSidebar(activePage);
+    syncBadgeSidebar_();
     if (typeof onReady === 'function') onReady(userAktif);
   } catch (e) {
     localStorage.removeItem(SESI_LOGIN_STORAGE_KEY);
