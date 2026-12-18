@@ -3,306 +3,424 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Berita Acara - ULTG Madiun</title>
+  <title>LOGIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    :root { --pln-blue: #003b73; --pln-light: #e8f1fa; --border: #cbd5e1; }
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; padding: 0; color: #1e293b; }
-    header { background: var(--pln-blue); color: white; padding: 14px 20px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.5px; }
-    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
-    .container { max-width: 800px; margin: 20px auto; background: white; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    h2 { color: var(--pln-blue); font-size: 1.2rem; border-bottom: 2px solid var(--pln-light); padding-bottom: 8px; margin-top: 24px; }
-    h2:first-child { margin-top: 0; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
-    input[type="text"], input[type="date"], select, textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;
+    :root {
+      --bg-canvas: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --border-subtle: #e2e8f0;
+      --ring-accent: rgba(15, 118, 110, 0.16);
     }
-    textarea { min-height: 100px; resize: vertical; }
-    .note { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
-    .signer-card { border: 1px solid var(--border); padding: 16px; border-radius: 8px; margin-bottom: 16px; background: #f8fafc; position: relative; }
-    .signer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; color: var(--pln-blue); }
-    canvas.sig-pad { border: 1px dashed #94a3b8; background: white; border-radius: 6px; width: 100%; height: 140px; touch-action: none; cursor: crosshair; }
-    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
-    .btn-primary { background: var(--pln-blue); color: white; font-size: 1rem; padding: 12px 20px; }
-    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-secondary { background: #e2e8f0; color: #334155; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .actions { display: flex; gap: 12px; margin-top: 24px; }
-    #statusMsg { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; font-weight: 500; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(15, 118, 110, 0.08), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.07), transparent 38%),
+        var(--bg-canvas);
+      color: var(--ink-primary);
+      padding: 28px 14px 48px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 32px 28px;
+      box-shadow: 0 16px 35px -18px rgba(15, 23, 42, 0.25);
+    }
+
+    .login-card.shake {
+      animation: shakeCard 0.4s ease-in-out;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-soft);
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+      transition: all 0.18s ease;
+    }
+
+    .form-control:hover {
+      border-color: #cbd5e1;
+      background-color: #ffffff;
+    }
+
+    .form-control:focus {
+      background-color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px var(--ring-accent);
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-accent:hover, .btn-accent:focus {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-accent:disabled {
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .alert-gagal-box {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .alert-gagal-box.show {
+      display: flex;
+    }
+
+    .toast-container-k3 {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10050;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast-k3 {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 270px;
+      max-width: 350px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--danger);
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.25);
+      transform: translateX(120%);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast-k3.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .toast-k3.success {
+      border-left-color: var(--accent);
+    }
+
+    .toast-k3-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .toast-k3.success .toast-k3-icon {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px 32px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.4);
+    }
+
+    .loading-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: putarSpinner 0.8s linear infinite;
+    }
+
+    @keyframes putarSpinner { to { transform: rotate(360deg); } }
+
+    .loading-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .loading-desc {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>PT PLN (PERSERO)</h1>
-  <p>UPT MADIUN | ULTG MADIUN</p>
-</header>
+  <!-- Loading Screen -->
+  <div id="loadingScreenInput" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <div id="loadingTitleInput" class="loading-title">Memverifikasi...</div>
+      <p id="loadingDescInput" class="loading-desc">Mohon tunggu sebentar.</p>
+    </div>
+  </div>
 
-<div class="container">
-  <form id="baForm">
-    <h2>Buat Berita Acara</h2>
-    <div class="grid-2">
-      <div class="form-group">
-        <label for="ultg">Unit Layanan (ULTG)</label>
-        <select id="ultg" required>
-          <option value="ULTG Madiun">ULTG Madiun</option>
-          <option value="ULTG Babat">ULTG Babat</option>
-          <option value="ULTG Kediri">ULTG Kediri</option>
-        </select>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container-k3"></div>
+
+  <!-- Halaman Login -->
+  <div id="halamanLogin" class="login-card">
+    <h1 class="h4 fw-bold text-center mb-4">LOGIN</h1>
+
+    <div id="alertGagalBox" class="alert-gagal-box" role="alert">
+      <span style="font-weight:700;">!</span>
+      <span id="alertGagalTeks"></span>
+    </div>
+
+    <form id="formLoginNip" onsubmit="tanganiLoginNip(event)" autocomplete="off">
+      <div class="mb-3">
+        <label for="loginNip" class="form-label">User</label>
+        <input type="text" id="loginNip" class="form-control" required>
       </div>
-      <div class="form-group">
-        <label for="tanggal">Tanggal</label>
-        <input type="date" id="tanggal" required>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="lokasi">Lokasi / Gardu Induk</label>
-      <input type="text" id="lokasi" placeholder="Contoh: GI Madiun" required>
-    </div>
-
-    <div class="form-group">
-      <label for="jenisKegiatan">Jenis Kegiatan</label>
-      <input type="text" id="jenisKegiatan" placeholder="Masukkan jenis kegiatan" required>
-    </div>
-
-    <div class="form-group">
-      <label for="uraian">Uraian Berita Acara</label>
-      <textarea id="uraian" placeholder="Tuliskan detail pelaksanaan kegiatan..." required></textarea>
-      <div class="note">Kalimat penutup otomatis disertakan setelah uraian kegiatan.</div>
-    </div>
-
-    <h2>Penandatangan</h2>
-    <div id="signersContainer"></div>
-    <button type="button" class="btn btn-secondary" onclick="addSigner()">+ Tambah Penandatangan</button>
-
-    <h2>Dokumentasi Foto</h2>
-    <div class="form-group">
-      <label for="fotos">Pilih Foto (maksimal 20 foto)</label>
-      <input type="file" id="fotos" accept="image/*" multiple>
-      <div class="note">Foto dikompres otomatis sebelum dikirim ke Google Drive.</div>
-    </div>
-
-    <div class="actions">
-      <button type="submit" id="submitBtn" class="btn btn-primary">Simpan Berita Acara</button>
-      <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
-    </div>
-    <div id="statusMsg"></div>
-  </form>
-</div>
-
-<script>
-  // URL Web App Google Apps Script Anda
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzd-4ZFcxdA52y-khGSW_ISaIA4-0uQrwos3CYbmwqSmq8Ky6kFUWQ6iWIt9Wf6jOLJRQ/exec';
-
-  // Set tanggal hari ini secara default
-  document.getElementById('tanggal').valueAsDate = new Date();
-
-  let signerCount = 0;
-
-  function addSigner() {
-    signerCount++;
-    const id = signerCount;
-    const container = document.getElementById('signersContainer');
-    const div = document.createElement('div');
-    div.className = 'signer-card';
-    div.id = `signer-${id}`;
-    div.innerHTML = `
-      <div class="signer-header">
-        <span>Penandatangan ${id}</span>
-        <button type="button" class="btn btn-danger" onclick="removeSigner(${id})">Hapus</button>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Jabatan</label>
-          <input type="text" class="sig-jabatan" placeholder="Contoh: Team Leader K3L" required>
-        </div>
-        <div class="form-group">
-          <label>Nama</label>
-          <input type="text" class="sig-nama" placeholder="Nama lengkap" required>
+      <div class="mb-4">
+        <label for="loginPassword" class="form-label">Password</label>
+        <div class="position-relative">
+          <input type="password" id="loginPassword" class="form-control pe-5" required>
+          <button type="button" id="btnTogglePass" class="toggle-pass-btn" onclick="toggleLihatPassword()">Lihat</button>
         </div>
       </div>
-      <div class="form-group">
-        <label>Tanda Tangan</label>
-        <canvas id="canvas-${id}" class="sig-pad"></canvas>
-        <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
-          <button type="button" class="btn btn-secondary" onclick="clearCanvas(${id})">Hapus Coretan</button>
-          <input type="file" accept="image/*" onchange="uploadSigImage(event, ${id})" style="font-size:0.8rem;">
-        </div>
-      </div>
-    `;
-    container.appendChild(div);
-    initCanvas(`canvas-${id}`);
-  }
+      <button type="submit" id="btnLoginSubmit" class="btn btn-accent w-100 py-2">Login</button>
+    </form>
+  </div>
 
-  function removeSigner(id) {
-    const el = document.getElementById(`signer-${id}`);
-    if (el) el.remove();
-  }
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwZTlSkqEx4xMVNIv96optV7ZerR7fmrWg3aHtEuTRaJl6LPAQZZLBt6MQ29vVMriJj3g/exec';
+    const SESI_LOGIN_STORAGE_KEY = 'k3_madiun_user_session_v1';
 
-  function initCanvas(canvasId) {
-    const canvas = document.getElementById(canvasId);
-    const ctx = canvas.getContext('2d');
-    canvas.width = canvas.offsetWidth || 600;
-    canvas.height = 140;
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#000';
-
-    let drawing = false;
-    const getPos = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    };
-
-    const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
-    const move = (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
-    const end = () => { drawing = false; };
-
-    canvas.addEventListener('mousedown', start);
-    canvas.addEventListener('mousemove', move);
-    canvas.addEventListener('mouseup', end);
-    canvas.addEventListener('touchstart', start, { passive: false });
-    canvas.addEventListener('touchmove', move, { passive: false });
-    canvas.addEventListener('touchend', end);
-  }
-
-  function clearCanvas(id) {
-    const canvas = document.getElementById(`canvas-${id}`);
-    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-  }
-
-  function uploadSigImage(event, id) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.getElementById(`canvas-${id}`);
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
-        const w = img.width * ratio;
-        const h = img.height * ratio;
-        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  // Kompresi foto sebelum dikirim
-  function compressImage(file, maxWidth = 1024, quality = 0.75) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let w = img.width, h = img.height;
-          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // Submit Form ke Google Apps Script
-  document.getElementById('baForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    const statusMsg = document.getElementById('statusMsg');
-
-    const fotoInput = document.getElementById('fotos');
-    if (fotoInput.files.length > 20) {
-      alert('Maksimal 20 foto yang dapat diunggah.');
-      return;
+    function toggleLihatPassword() {
+      const passEl = document.getElementById('loginPassword');
+      const btn = document.getElementById('btnTogglePass');
+      const isPass = passEl.type === 'password';
+      passEl.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? 'Tutup' : 'Lihat';
     }
 
-    btn.disabled = true;
-    btn.textContent = 'Mengompres & Mengirim Data...';
-    statusMsg.style.display = 'none';
+    function tampilkanLoading(aktif, judul = 'Memverifikasi...', desc = 'Mohon tunggu sebentar.') {
+      const overlay = document.getElementById('loadingScreenInput');
+      document.getElementById('loadingTitleInput').textContent = judul;
+      document.getElementById('loadingDescInput').textContent = desc;
+      overlay.classList.toggle('active', aktif);
+    }
 
-    try {
-      // Kumpulkan data penandatangan
-      const penandatangan = [];
-      document.querySelectorAll('.signer-card').forEach(card => {
-        const jabatan = card.querySelector('.sig-jabatan').value;
-        const nama = card.querySelector('.sig-nama').value;
-        const canvas = card.querySelector('canvas');
-        penandatangan.push({
-          jabatan,
-          nama,
-          ttdBase64: canvas.toDataURL('image/png')
+    function tampilkanToast(judul, pesan, tipe = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast-k3 ${tipe}`;
+      toast.innerHTML = `
+        <div class="toast-k3-icon">${tipe === 'success' ? '✓' : '!'}</div>
+        <div>
+          <div class="fw-bold" style="font-size:0.84rem;color:#0f172a;">${judul}</div>
+          <div style="font-size:0.78rem;color:#475569;line-height:1.35;">${pesan}</div>
+        </div>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 350);
+      }, 4200);
+    }
+
+    function tampilkanGagal(pesan) {
+      const card = document.getElementById('halamanLogin');
+      const box = document.getElementById('alertGagalBox');
+      const teks = document.getElementById('alertGagalTeks');
+      const nipEl = document.getElementById('loginNip');
+      const passEl = document.getElementById('loginPassword');
+
+      teks.textContent = pesan;
+      box.classList.add('show');
+      nipEl.classList.add('is-invalid');
+      passEl.classList.add('is-invalid');
+
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+
+      tampilkanToast('Login Gagal', pesan, 'error');
+    }
+
+    function resetError() {
+      document.getElementById('alertGagalBox').classList.remove('show');
+      document.getElementById('loginNip').classList.remove('is-invalid');
+      document.getElementById('loginPassword').classList.remove('is-invalid');
+    }
+
+    async function tanganiLoginNip(e) {
+      e.preventDefault();
+      resetError();
+
+      const nip = (document.getElementById('loginNip').value || '').trim();
+      const password = (document.getElementById('loginPassword').value || '').trim();
+      const btn = document.getElementById('btnLoginSubmit');
+
+      if (!nip || !password) {
+        tampilkanGagal('User dan Password wajib diisi.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      tampilkanLoading(true);
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', nip, password })
         });
-      });
 
-      // Kompres semua foto
-      const fotos = [];
-      for (let file of fotoInput.files) {
-        const compressed = await compressImage(file);
-        fotos.push(compressed);
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (err) {
+          throw new Error('Respons server bukan JSON valid.');
+        }
+
+        if (data.status === 'success') {
+          const userData = {
+            nip: data.nip,
+            nama: data.nama,
+            pusat: data.pusat,
+            uit: data.uit,
+            upt: data.upt,
+            ultg: data.ultg,
+            gi: data.gi,
+            unit: data.unit,
+            jabatan: data.jabatan,
+            role: data.role
+          };
+          localStorage.setItem(SESI_LOGIN_STORAGE_KEY, JSON.stringify(userData));
+          tampilkanToast('Login Berhasil', `Selamat datang, ${data.nama || data.nip}!`, 'success');
+          tampilkanLoading(true, 'Login Berhasil!', 'Membuka beranda...');
+
+          setTimeout(() => {
+            window.location.href = 'beranda.html';
+          }, 850);
+        } else {
+          tampilkanLoading(false);
+          btn.disabled = false;
+          btn.textContent = 'Login';
+          tampilkanGagal(data.message || 'User atau Password salah.');
+        }
+      } catch (err) {
+        tampilkanLoading(false);
+        btn.disabled = false;
+        btn.textContent = 'Login';
+        tampilkanGagal('Gagal terhubung ke server: ' + err.message);
       }
-
-      const payload = {
-        ultg: document.getElementById('ultg').value,
-        tanggal: document.getElementById('tanggal').value,
-        lokasi: document.getElementById('lokasi').value,
-        jenisKegiatan: document.getElementById('jenisKegiatan').value,
-        uraian: document.getElementById('uraian').value,
-        penandatangan,
-        fotos
-      };
-
-      // Kirim ke GAS Web App (text/plain untuk menghindari preflight CORS)
-      const response = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-
-      const result = await response.json();
-      statusMsg.style.display = 'block';
-      if (result.status === 'success') {
-        statusMsg.style.background = '#dcfce7';
-        statusMsg.style.color = '#166534';
-        statusMsg.textContent = `Berhasil! Nomor BA: ${result.noBA}`;
-      } else {
-        throw new Error(result.message);
-      }
-    } catch (err) {
-      statusMsg.style.display = 'block';
-      statusMsg.style.background = '#fee2e2';
-      statusMsg.style.color = '#991b1b';
-      statusMsg.textContent = 'Gagal menyimpan: ' + err.message;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Simpan Berita Acara';
     }
-  });
-
-  function resetForm() {
-    document.getElementById('baForm').reset();
-    document.getElementById('tanggal').valueAsDate = new Date();
-    document.getElementById('signersContainer').innerHTML = '';
-    signerCount = 0;
-    addSigner();
-    addSigner();
-  }
-
-  // Inisialisasi 2 penandatangan default seperti tampilan script
-  addSigner();
-  addSigner();
-</script>
+  </script>
 </body>
 </html>
