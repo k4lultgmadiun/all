@@ -112,6 +112,7 @@ function toggleSidebar(buka) {
 }
 
 function logoutUser() {
+  clearAllCache_();
   localStorage.removeItem(SESI_LOGIN_STORAGE_KEY);
   window.location.replace('index.html');
 }
