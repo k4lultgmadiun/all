@@ -95,7 +95,7 @@
                 </div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-2 px-3 border rounded-3 bg-light">
                   <span id="baMasterUserStatus" class="small text-muted">Memuat MasterUser...</span>
-                  <button type="button" class="btn btn-sm btn-outline-accent" onclick="baLoadMasterUser()">Refresh Pegawai</button>
+                  <button type="button" class="btn btn-sm btn-outline-accent" onclick="baLoadMasterUser(true)">Refresh Pegawai</button>
                 </div>
                 <div id="baSignersContainer"></div>
                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="baAddSigner()">+ Tambah Penandatangan</button>
@@ -144,7 +144,7 @@
           <div class="panel-card">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <h2 class="h5 fw-bold mb-0">Arsip Berita Acara</h2>
-              <button type="button" class="btn btn-sm btn-outline-accent" onclick="baLoadRiwayat()">Muat Ulang</button>
+              <button type="button" class="btn btn-sm btn-outline-accent" onclick="baLoadRiwayat(true)">Muat Ulang</button>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-4"><input type="search" id="baFilterSearch" class="form-control" placeholder="Cari No BA / Lokasi / Kegiatan..." oninput="baRenderTable()"></div>
@@ -245,12 +245,15 @@
       return i === -1 ? esc(s) : `${esc(s.slice(0,i))}<mark>${esc(s.slice(i,i+q.length))}</mark>${esc(s.slice(i+q.length))}`;
     }
 
-    async function baLoadMasterGI() {
+    async function baLoadMasterGI(force = false) {
       const st = document.getElementById('baMasterGiStatus');
-      try {
-        const res = await callApi({ action: 'mastergi' });
-        baMasterGiCache = Array.isArray(res.data) ? res.data.filter(g => g.nama) : [];
+      const apply = (data) => {
+        baMasterGiCache = Array.isArray(data) ? data.filter(g => g.nama) : [];
         st.textContent = baMasterGiCache.length ? `${baMasterGiCache.length} GI tersedia dari MasterGI.` : 'MasterGI kosong. Ketik manual.';
+      };
+      try {
+        const data = await fetchWithCache_('master_gi', { action: 'mastergi' }, { force, onUpdate: apply });
+        apply(data);
       } catch (e) { st.textContent = 'MasterGI gagal dimuat. Ketik manual tetap bisa dipakai.'; }
     }
     function baRenderLokasiSuggestions(queryText) {
@@ -270,15 +273,18 @@
       else if (e.key === 'Escape') listEl.classList.remove('open');
     }
 
-    async function baLoadMasterUser() {
+    async function baLoadMasterUser(force = false) {
       const st = document.getElementById('baMasterUserStatus');
-      try {
-        const res = await callApi({ action: 'masteruser' });
-        baMasterUserCache = Array.isArray(res.data) ? res.data.map(u => {
+      const apply = (data) => {
+        baMasterUserCache = Array.isArray(data) ? data.map(u => {
           const unit = String(u.ultg || 'UPT Madiun').trim(), jab = String(u.jabatan || '').trim();
           return { nama: String(u.nama || '').trim(), jabatanFull: (jab && unit && !jab.toUpperCase().endsWith(unit.toUpperCase())) ? `${jab} ${unit.toUpperCase()}` : (jab || unit) };
         }).filter(u => u.nama) : [];
         st.textContent = baMasterUserCache.length ? `${baMasterUserCache.length} pegawai tersedia. Ketik nama untuk memilih.` : 'MasterUser kosong.';
+      };
+      try {
+        const data = await fetchWithCache_('master_user', { action: 'masteruser' }, { force, onUpdate: apply });
+        apply(data);
       } catch (e) { st.textContent = 'MasterUser gagal dimuat. Ketik manual tetap bisa dipakai.'; }
     }
 
@@ -381,7 +387,7 @@
         const st = document.getElementById('baStatusMsg');
         st.className = res.sukses ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
         st.textContent = res.pesan || (res.sukses ? 'Tersimpan!' : 'Gagal menyimpan.');
-        if (res.sukses) { baResetForm(false); await baLoadRiwayat(); if (isEdit) bukaTabBa('riwayat'); }
+        if (res.sukses) { baResetForm(false); await baLoadRiwayat(true); if (isEdit) bukaTabBa('riwayat'); }
       } finally { setLoading(false); }
     }
 
@@ -407,12 +413,17 @@
       return false;
     }
 
-    async function baLoadRiwayat() {
-      try {
-        const res = await callApi({ action: 'list' });
-        baRiwayatCache = Array.isArray(res.data) ? res.data : [];
+    async function baLoadRiwayat(force = false) {
+      const apply = (data) => {
+        baRiwayatCache = Array.isArray(data) ? data : [];
         baRenderTable();
-      } catch (e) { document.getElementById('baRiwayatBody').innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat arsip BA.</td></tr>'; }
+      };
+      try {
+        const data = await fetchWithCache_('ba', { action: 'list' }, { force, onUpdate: apply });
+        apply(data);
+      } catch (e) {
+        document.getElementById('baRiwayatBody').innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat arsip BA.</td></tr>';
+      }
     }
     function baToggleSort(key) {
       if (baSortState.key === key) baSortState.dir = baSortState.dir === 'asc' ? 'desc' : 'asc';
@@ -488,7 +499,7 @@
     async function baHapusBaris(row, nomor) {
       if (!await tampilConfirmHapus('Hapus Berita Acara?', `Berita Acara <strong>${esc(nomor)}</strong> beserta file di Drive akan dihapus permanen.`)) return;
       setLoading(true);
-      try { const res = await callApi({ action: 'hapus', row: Number(row) }); if (res.sukses) { baCloseDetail(); await baLoadRiwayat(); } else alert(res.pesan || 'Gagal menghapus.'); }
+      try { const res = await callApi({ action: 'hapus', row: Number(row) }); if (res.sukses) { baCloseDetail(); await baLoadRiwayat(true); } else alert(res.pesan || 'Gagal menghapus.'); }
       finally { setLoading(false); }
     }
     function baHapusDetailAktif() { if (baActiveDetail) baHapusBaris(baActiveDetail.row, baActiveDetail.nomor); }
