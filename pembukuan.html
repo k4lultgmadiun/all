@@ -57,7 +57,7 @@
         <div class="panel-card">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0">Data Pembukuan (Sheet: uud)</h2>
-            <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataPembukuan()">Refresh</button>
+            <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataPembukuan(true)">Refresh</button>
           </div>
           <div class="row g-2 mb-3">
             <div class="col-md-5"><input type="search" id="pbFilterCari" class="form-control" placeholder="Cari keterangan / pos anggaran..." oninput="pbRenderTable()"></div>
@@ -90,17 +90,22 @@
       const d = new Date(s), p = n => String(n).padStart(2, '0');
       return isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
-    async function muatDataPembukuan() {
-      try {
-        const res = await callApi({ action: 'get_pembukuan' });
-        pbDataCache = Array.isArray(res.data) ? res.data : [];
+    async function muatDataPembukuan(force = false) {
+      const apply = (data) => {
+        pbDataCache = Array.isArray(data) ? data : [];
         const posSet = [...new Set(pbDataCache.map(r => r.posAnggaran).filter(Boolean))].sort();
         document.getElementById('pbPosList').innerHTML = posSet.map(p => `<option value="${esc(p)}">`).join('');
         const sel = document.getElementById('pbFilterPos'), prev = sel.value;
         sel.innerHTML = '<option value="">Semua Pos Anggaran</option>' + posSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
         if (posSet.includes(prev)) sel.value = prev;
         pbRenderTable();
-      } catch (e) { document.getElementById('pbTableBody').innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat data pembukuan.</td></tr>'; }
+      };
+      try {
+        const data = await fetchWithCache_('pembukuan', { action: 'get_pembukuan' }, { force, onUpdate: apply });
+        apply(data);
+      } catch (e) {
+        document.getElementById('pbTableBody').innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat data pembukuan.</td></tr>';
+      }
     }
     function pbRenderTable() {
       const q = (document.getElementById('pbFilterCari').value || '').toLowerCase();
@@ -148,14 +153,14 @@
         const st = document.getElementById('pbStatusMsg');
         st.className = res.status === 'success' ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
         st.textContent = res.message || '';
-        if (res.status === 'success') { pbBatalEdit(); await muatDataPembukuan(); }
+        if (res.status === 'success') { pbBatalEdit(); await muatDataPembukuan(true); }
       } finally { setLoading(false); }
     }
     async function pbHapus(idx) {
       const r = pbDataCache[idx]; if (!r) return;
       if (!await tampilConfirmHapus('Hapus Transaksi?', `Transaksi No. <strong>${esc(r.no)}</strong> (${esc(r.keterangan)} - ${formatRupiah_(r.jumlah)}) akan dihapus.`)) return;
       setLoading(true);
-      try { const res = await callApi({ action: 'hapus_pembukuan', rowNumber: r.rowNumber }); if (res.status === 'success') await muatDataPembukuan(); else alert(res.message || 'Gagal menghapus.'); }
+      try { const res = await callApi({ action: 'hapus_pembukuan', rowNumber: r.rowNumber }); if (res.status === 'success') await muatDataPembukuan(true); else alert(res.message || 'Gagal menghapus.'); }
       finally { setLoading(false); }
     }
 
