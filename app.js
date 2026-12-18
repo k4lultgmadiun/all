@@ -215,3 +215,66 @@ function initPage(activePage, onReady) {
     window.location.replace('index.html');
   }
 }
+const CACHE_PREFIX = 'k3_cache_v1_';
+
+function getCache_(key) {
+  try {
+    const raw = sessionStorage.getItem(CACHE_PREFIX + key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function setCache_(key, data) {
+  try {
+    sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function clearAllCache_() {
+  Object.keys(sessionStorage).forEach(k => {
+    if (k.startsWith(CACHE_PREFIX)) sessionStorage.removeItem(k);
+  });
+}
+
+/**
+ * Ambil data dari cache jika ada (tanpa loading).
+ * Jika force = false dan cache sudah ada, tetap cek update di background (silent sync).
+ * Jika data di server berbeda dari cache, onUpdate(dataBaru) dipanggil otomatis.
+ */
+async function fetchWithCache_(cacheKey, payload, { force = false, onUpdate = null } = {}) {
+  const cached = !force ? getCache_(cacheKey) : null;
+
+  const ambilDariServer_ = async () => {
+    const res = await callApi(payload);
+    const dataBaru = Array.isArray(res?.data) ? res.data : [];
+    const lamaStr = JSON.stringify(cached);
+    const baruStr = JSON.stringify(dataBaru);
+    setCache_(cacheKey, dataBaru);
+    if (cached !== null && lamaStr !== baruStr && typeof onUpdate === 'function') {
+      onUpdate(dataBaru);
+    }
+    return dataBaru;
+  };
+
+  if (cached !== null) {
+    // Tampilkan langsung dari cache, lalu cek update diam-diam di background
+    if (typeof onUpdate === 'function') {
+      ambilDariServer_().catch(() => {});
+    }
+    return cached;
+  }
+
+  // Belum ada cache (kunjungan pertama) atau dipaksa refresh setelah simpan/edit/hapus
+  return await ambilDariServer_();
+}
+
+function syncBadgeSidebar_() {
+  const bAlat = document.getElementById('badgeTotalAlat');
+  const bBa = document.getElementById('badgeTotalBA');
+  const cAlat = getCache_('apd');
+  const cBa = getCache_('ba');
+  if (bAlat && Array.isArray(cAlat)) bAlat.textContent = cAlat.length;
+  if (bBa && Array.isArray(cBa)) bBa.textContent = cBa.length;
+}
