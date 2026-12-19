@@ -38,6 +38,14 @@
 </section>
 
         <section id="chatBox" class="ai-chat-box" aria-live="polite"><div class="ai-assistant-msg"><b>AI K3LK</b><p>Selamat datang. Silakan masukkan pertanyaan atau instruksi pekerjaan K3LK.</p></div></section>
+        
+<div class="ai-image-upload mb-2">
+  <input type="file" id="imageInput"
+    class="form-control" accept="image/jpeg,image/png,image/webp">
+  <small class="text-muted">Format JPG, PNG, WebP. Maksimal 3 MB.</small>
+  <div id="imagePreview" class="mt-2"></div>
+</div>
+
         <form id="chatForm" class="ai-composer"><textarea id="messageInput" class="form-control" rows="3" maxlength="12000" placeholder="Contoh: Buatkan laporan K3 harian kegiatan inspeksi APAR di GI Madiun…" required></textarea><div class="ai-composer-foot"><small id="charCount">0 / 12000</small><button id="sendBtn" class="btn-ai-send" type="submit">Kirim pertanyaan ↗</button></div></form>
         <div class="ai-disclaimer">AI merupakan alat bantu. Verifikasi fakta, regulasi, dan rekomendasi keselamatan sebelum diterapkan.</div>
       </section>
