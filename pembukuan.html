@@ -3,114 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembukuan (UUD) - PT PLN (Persero)</title>
+  <title>SOP / IK / Regulasi - PT PLN (Persero)</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <style>
-    th.sortable {
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-    }
-    th.sortable:hover {
-      background-color: #eef2ff;
-    }
-    .sort-icon {
-      display: inline-block;
-      margin-left: 4px;
-      font-size: 0.75rem;
-      opacity: 0.55;
-    }
-    th.sortable.active .sort-icon {
-      opacity: 1;
-      color: #0d6efd;
-    }
-
-    /* === Pembeda Warna IN (Hijau) & OUT (Merah) === */
-    #panelInputPembukuan {
-      border-left: 6px solid #198754;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-    #panelInputPembukuan.mode-in {
-      border-left-color: #198754;
-      background-color: #f6fdf9;
-    }
-    #panelInputPembukuan.mode-out {
-      border-left-color: #dc3545;
-      background-color: #fff7f7;
-    }
-    #pbJenis.jenis-in {
-      background-color: #d1e7dd;
-      border-color: #198754;
-      color: #0f5132;
-      font-weight: 700;
-    }
-    #pbJenis.jenis-out {
-      background-color: #f8d7da;
-      border-color: #dc3545;
-      color: #842029;
-      font-weight: 700;
-    }
-    #pbJumlah.jenis-in {
-      border-color: #198754;
-      color: #146c43;
-      background-color: #ffffff;
-    }
-    #pbJumlah.jenis-out {
-      border-color: #dc3545;
-      color: #b02a37;
-      background-color: #ffffff;
-    }
-    #pbBtnSubmit.btn-mode-in {
-      background-color: #198754;
-      border-color: #198754;
-      color: #fff;
-    }
-    #pbBtnSubmit.btn-mode-in:hover {
-      background-color: #157347;
-      border-color: #146c43;
-    }
-    #pbBtnSubmit.btn-mode-out {
-      background-color: #dc3545;
-      border-color: #dc3545;
-      color: #fff;
-    }
-    #pbBtnSubmit.btn-mode-out:hover {
-      background-color: #bb2d3b;
-      border-color: #b02a37;
-    }
-
-    /* === Preview Laporan Keuangan === */
-    .lap-preview-box {
-      background: #fff;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
-      padding: 16px;
-    }
-    .lap-table-edit th {
-      font-size: 0.78rem;
-      white-space: nowrap;
-      text-align: center;
-      vertical-align: middle;
-    }
-    .lap-table-edit input {
-      font-size: 0.85rem;
-      padding: 4px 6px;
-    }
-    .lap-col-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid #dee2e6;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      background: #f8f9fa;
-      cursor: pointer;
-      user-select: none;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="assets/css/dokumen.css?v=3">
 </head>
 <body>
   <div class="layout-wrapper">
@@ -120,191 +17,78 @@
       <header class="topbar">
         <div class="d-flex align-items-center gap-2">
           <button type="button" class="btn-mobile-menu" onclick="toggleSidebar(true)">☰ Menu</button>
-          <h1 class="h6 fw-bold mb-0">Pembukuan (UUD)</h1>
+          <h1 class="h6 fw-bold mb-0">SOP / IK / Regulasi</h1>
         </div>
-        <div class="small text-muted fw-medium d-none d-sm-block" id="topbarUnit">-</div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="small text-muted fw-medium d-none d-sm-block" id="topbarUnit">-</div>
+          <div id="areaBtnTambahDok"></div>
+        </div>
       </header>
 
       <main class="content-container">
+        <!-- Ringkasan -->
         <div class="row g-3 mb-3">
-          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Saldo Akhir</div><div class="kpi-value text-primary" id="pbSaldo">Rp 0</div></div></div>
-          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Masuk (In)</div><div class="kpi-value text-success" id="pbTotalIn">Rp 0</div></div></div>
-          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Keluar (Out)</div><div class="kpi-value text-danger" id="pbTotalOut">Rp 0</div></div></div>
-          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Transaksi</div><div class="kpi-value" id="pbTotalCount">0</div></div></div>
+          <div class="col-6 col-md-3">
+            <div class="dok-stat-card">
+              <div class="dok-stat-label">Total Dokumen</div>
+              <div class="dok-stat-val" id="statTotalDok">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="dok-stat-card">
+              <div class="dok-stat-label">SOP</div>
+              <div class="dok-stat-val text-primary" id="statSOP">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="dok-stat-card">
+              <div class="dok-stat-label">IK</div>
+              <div class="dok-stat-val text-success" id="statIK">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="dok-stat-card">
+              <div class="dok-stat-label">Regulasi</div>
+              <div class="dok-stat-val text-warning" id="statRegulasi">0</div>
+            </div>
+          </div>
         </div>
 
-        <!-- INPUT TRANSAKSI PEMBUKUAN -->
-        <div class="panel-card mode-in" id="panelInputPembukuan">
-          <div id="pbEditBanner" class="alert alert-warning d-none justify-content-between align-items-center py-2 px-3 mb-3">
-            <span class="small fw-semibold">✏️ Mode Edit Transaksi No. <strong id="pbEditNoLabel">-</strong></span>
-            <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2" onclick="pbBatalEdit()">Batal Edit</button>
-          </div>
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h6 fw-bold mb-0">Input Transaksi Pembukuan</h2>
-            <span id="pbJenisBadge" class="badge bg-success fs-6 px-3 py-2">+ UANG MASUK (IN)</span>
-          </div>
-          <form id="formPembukuan" onsubmit="pbSimpan(event)">
-            <input type="hidden" id="pbEditRow" value="">
-            <div class="row g-3">
-              <div class="col-md-3">
-                <label class="form-label">Tanggal *</label>
-                <input type="datetime-local" id="pbTanggal" class="form-control" required>
-              </div>
-              <div class="col-md-2">
-                <label class="form-label">Jenis *</label>
-                <select id="pbJenis" class="form-select jenis-in" onchange="pbUpdateJenisTheme_()" required>
-                  <option value="In">In (Masuk)</option>
-                  <option value="Out">Out (Keluar)</option>
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label">Jumlah (Rp) *</label>
-                <input type="text" inputmode="numeric" id="pbJumlah" class="form-control fw-semibold jenis-in" placeholder="2.750.000" oninput="formatInputRibuan_(this, false)" required>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label d-flex justify-content-between align-items-center">
-                  <span>Pos Anggaran *</span>
-                  <a href="#panelPosAnggaran" class="small text-decoration-none fw-medium">Kelola Pos</a>
-                </label>
-                <select id="pbPosAnggaran" class="form-select" onchange="pbTampilSaldoPos_()" required>
-                  <option value="">-- Memuat Pos Anggaran --</option>
-                </select>
-                <div id="pbSaldoPosInfo" class="small mt-1 fw-semibold text-muted"></div>
-              </div>
-              <div class="col-12">
-                <label class="form-label">Keterangan *</label>
-                <input type="text" id="pbKeterangan" class="form-control" placeholder="Contoh: Dana masuk dari mas aria" required>
-              </div>
-
-              <!-- LAMPIRAN FOTO -->
-              <div class="col-12">
-                <div id="pbExistingPhotosWrap" class="mb-2" style="display:none;">
-                  <label class="form-label">Foto Bukti Tersimpan Saat Ini</label>
-                  <div id="pbExistingPhotosGrid" class="ba-photo-grid"></div>
-                </div>
-                <label class="form-label">
-                  Lampiran Foto / Nota (Opsional)
-                  <span id="pbPhotoQuotaBadge" class="badge bg-info-subtle text-primary ms-1">0 / 10 foto</span>
-                </label>
-                <input type="file" id="pbFotosKamera" accept="image/*" capture="environment" class="d-none" onchange="pbOnNewPhotosSelected(event)">
-                <input type="file" id="pbFotosGaleri" accept="image/*" multiple class="d-none" onchange="pbOnNewPhotosSelected(event)">
-                <div class="photo-picker-actions">
-                  <label for="pbFotosKamera" class="photo-picker-btn btn-kamera">📷 Kamera</label>
-                  <label for="pbFotosGaleri" class="photo-picker-btn btn-galeri">🖼️ Galeri</label>
-                </div>
-                <div id="pbNewPhotosWrap" class="mt-2" style="display:none;">
-                  <label class="form-label">Preview Foto Baru</label>
-                  <div id="pbNewPhotosGrid" class="ba-photo-grid"></div>
-                </div>
-              </div>
+        <!-- Filter & Pencarian -->
+        <div class="panel-card mb-3">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap gap-2" id="filterKatGroup">
+              <button type="button" class="kat-pill active" onclick="setFilterKategori('SEMUA', this)">Semua</button>
+              <button type="button" class="kat-pill" onclick="setFilterKategori('SOP', this)">SOP</button>
+              <button type="button" class="kat-pill" onclick="setFilterKategori('IK', this)">IK</button>
+              <button type="button" class="kat-pill" onclick="setFilterKategori('Regulasi', this)">Regulasi</button>
+              <button type="button" class="kat-pill" onclick="setFilterKategori('JSA / IBPPR', this)">JSA / IBPPR</button>
+              <button type="button" class="kat-pill" onclick="setFilterKategori('Lainnya', this)">Lainnya</button>
             </div>
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-              <div id="pbStatusMsg" class="small fw-semibold"></div>
-              <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary" onclick="pbBatalEdit()">Reset</button>
-                <button type="submit" id="pbBtnSubmit" class="btn btn-mode-in px-4">Simpan Transaksi (In)</button>
-              </div>
+            <div class="d-flex gap-2">
+              <input type="search" id="inputCariDok" class="form-control form-control-sm" autocomplete="off" placeholder="Cari judul / nomor..." style="min-width:210px;" oninput="renderTabelDokumen()">
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="muatDokumen(true)" title="Muat ulang">↻</button>
             </div>
-          </form>
+          </div>
         </div>
 
-        <!-- DATA TRANSAKSI PEMBUKUAN -->
-        <div class="panel-card">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h6 fw-bold mb-0">Data Pembukuan (Sheet: uud)</h2>
-            <div class="d-flex flex-wrap gap-2">
-              <button type="button" class="btn btn-sm btn-primary" id="pbBtnBuatLaporan" onclick="lapBukaModal()">
-                🖨️ Buat Laporan Keuangan (<span id="pbSelectedCount">0</span>)
-              </button>
-              <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="pbBtnClearSelect" onclick="pbClearSelected()">Batal Pilih</button>
-              <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataPembukuan(true); muatDataDana(true);">Refresh</button>
-            </div>
-          </div>
-          <div class="row g-2 mb-3">
-            <div class="col-md-5"><input type="search" id="pbFilterCari" class="form-control" placeholder="Cari keterangan / pos anggaran..." oninput="pbRenderTable()"></div>
-            <div class="col-md-3"><select id="pbFilterJenis" class="form-select" onchange="pbRenderTable()"><option value="">Semua Jenis</option><option value="In">In (Masuk)</option><option value="Out">Out (Keluar)</option></select></div>
-            <div class="col-md-4"><select id="pbFilterPos" class="form-select" onchange="pbRenderTable()"><option value="">Semua Pos Anggaran</option></select></div>
-          </div>
+        <!-- Tabel Dokumen -->
+        <div class="panel-card p-0 overflow-hidden">
           <div class="table-responsive">
-            <table class="table table-hover table-custom align-middle mb-0">
-              <thead>
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
                 <tr>
-                  <th class="text-center" style="width:40px;">
-                    <input type="checkbox" class="form-check-input" id="pbCheckAll" title="Pilih semua yang tampil" onchange="pbToggleSelectAll(this.checked)">
-                  </th>
-                  <th class="sortable" data-sort="no" onclick="pbSetSort('no')">NO<span class="sort-icon" id="sortIcon-no">↕</span></th>
-                  <th class="sortable active" data-sort="tanggal" onclick="pbSetSort('tanggal')">TANGGAL<span class="sort-icon" id="sortIcon-tanggal">↓</span></th>
-                  <th class="sortable" data-sort="jenis" onclick="pbSetSort('jenis')">JENIS<span class="sort-icon" id="sortIcon-jenis">↕</span></th>
-                  <th class="sortable" data-sort="keterangan" onclick="pbSetSort('keterangan')">KETERANGAN<span class="sort-icon" id="sortIcon-keterangan">↕</span></th>
-                  <th class="sortable text-end" data-sort="jumlah" onclick="pbSetSort('jumlah')">JUMLAH<span class="sort-icon" id="sortIcon-jumlah">↕</span></th>
-                  <th class="sortable" data-sort="posAnggaran" onclick="pbSetSort('posAnggaran')">POS ANGGARAN<span class="sort-icon" id="sortIcon-posAnggaran">↕</span></th>
-                  <th class="text-center">FOTO</th>
-                  <th class="text-center" style="width:90px;">AKSI</th>
+                  <th style="width:55px;" class="ps-3">No</th>
+                  <th>Judul Dokumen</th>
+                  <th style="width:120px;">Kategori</th>
+                  <th>Nomor Dokumen</th>
+                  <th style="width:110px;">Tahun/Versi</th>
+                  <th style="width:125px;" class="text-end pe-3">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="pbTableBody"><tr><td colspan="9" class="text-center text-muted py-4">Memuat data pembukuan...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- KELOLA POS ANGGARAN (SHEET: dana) -->
-        <div class="panel-card" id="panelPosAnggaran">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-              <h2 class="h6 fw-bold mb-0">Pos Anggaran (Sheet: dana)</h2>
-              <div class="small text-muted">Format kolom: No, Nama Pos Anggaran, Saldo</div>
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataDana(true)">Refresh Pos</button>
-          </div>
-
-          <div id="danaEditBanner" class="alert alert-warning d-none justify-content-between align-items-center py-2 px-3 mb-3">
-            <span class="small fw-semibold">✏️ Mode Edit Pos Anggaran No. <strong id="danaEditNoLabel">-</strong></span>
-            <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2" onclick="danaBatalEdit()">Batal Edit</button>
-          </div>
-
-          <form id="formDana" onsubmit="danaSimpan(event)" class="mb-3">
-            <input type="hidden" id="danaEditRow" value="">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-5">
-                <label class="form-label">Nama Pos Anggaran *</label>
-                <input type="text" id="danaNama" class="form-control" placeholder="Contoh: ULTG Madiun" required>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Saldo (Rp) *</label>
-                <input type="text" inputmode="numeric" id="danaSaldo" class="form-control fw-semibold" placeholder="0" value="0" oninput="formatInputRibuan_(this, true)" required>
-              </div>
-              <div class="col-md-3 d-flex gap-2">
-                <button type="submit" id="danaBtnSubmit" class="btn btn-accent flex-grow-1">Tambah Pos</button>
-                <button type="button" class="btn btn-outline-secondary" onclick="danaBatalEdit()">Reset</button>
-              </div>
-            </div>
-            <div id="danaStatusMsg" class="small fw-semibold mt-2"></div>
-          </form>
-
-          <div class="table-responsive">
-            <table class="table table-hover table-custom align-middle mb-0">
-              <thead>
-                <tr>
-                  <th style="width:60px;">NO</th>
-                  <th>NAMA POS ANGGARAN</th>
-                  <th class="text-end text-success">TOTAL IN</th>
-                  <th class="text-end text-danger">TOTAL OUT</th>
-                  <th class="text-end">SALDO</th>
-                  <th class="text-center" style="width:90px;">AKSI</th>
-                </tr>
-              </thead>
-              <tbody id="danaTableBody">
-                <tr><td colspan="6" class="text-center text-muted py-4">Memuat data pos anggaran...</td></tr>
+              <tbody id="tbodyDokumen">
+                <tr><td colspan="6" class="text-center text-muted py-4">Memuat daftar dokumen...</td></tr>
               </tbody>
-              <tfoot>
-                <tr class="fw-bold table-light">
-                  <td colspan="2" class="text-end">TOTAL KESELURUHAN</td>
-                  <td class="text-end text-success text-nowrap" id="danaTotalIn">Rp 0</td>
-                  <td class="text-end text-danger text-nowrap" id="danaTotalOut">Rp 0</td>
-                  <td class="text-end text-primary text-nowrap" id="danaTotalSaldo">Rp 0</td>
-                  <td></td>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </div>
@@ -312,1150 +96,70 @@
     </div>
   </div>
 
-  <!-- MODAL BUAT LAPORAN KEUANGAN -->
-  <div class="modal fade" id="modalLaporanKeuangan" tabindex="-1" aria-labelledby="modalLapLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-      <div class="modal-content">
+  <!-- Modal Tambah / Edit Dokumen (Khusus ROOT) -->
+  <div class="modal fade" id="modalDokumen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="formDokumen" onsubmit="simpanDokumen(event)">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold" id="modalLapLabel">Buat Laporan Keuangan</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          <h6 class="modal-title fw-bold" id="modalDokTitle">Tambah Dokumen</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body bg-light">
-          <div class="lap-preview-box mb-3">
-            <div class="row g-2">
-              <div class="col-md-5">
-                <label class="form-label small fw-semibold">Judul Laporan (Baris 1)</label>
-                <input type="text" id="lapJudul1" class="form-control form-control-sm" value="Pengeluaran Operasional K3L ULTG Madiun">
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold">Periode / Bulan (Baris 2)</label>
-                <input type="text" id="lapJudul2" class="form-control form-control-sm" placeholder="Desember 2026">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small fw-semibold">Kota &amp; Tanggal TTD</label>
-                <input type="text" id="lapKotaTanggal" class="form-control form-control-sm" placeholder="Madiun, 19 Desember 2026">
-              </div>
+        <div class="modal-body">
+          <input type="hidden" id="dokRowNumber">
+
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Judul Dokumen <span class="text-danger">*</span></label>
+            <input type="text" id="dokJudul" class="form-control form-control-sm" required placeholder="Contoh: Permen ESDM No. 13 Tahun 2025">
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Kategori</label>
+              <select id="dokKategori" class="form-select form-select-sm">
+                <option value="SOP">SOP</option>
+                <option value="IK">IK</option>
+                <option value="Regulasi">Regulasi</option>
+                <option value="JSA / IBPPR">JSA / IBPPR</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Tahun / Versi</label>
+              <input type="text" id="dokVersi" class="form-control form-control-sm" placeholder="Contoh: 2026 / Rev.01">
             </div>
           </div>
 
-          <div class="lap-preview-box mb-3">
-            <div class="fw-bold small mb-2">Pilih Kolom yang Ditampilkan</div>
-            <div class="d-flex flex-wrap gap-2" id="lapColToggles"></div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Nomor Dokumen</label>
+            <input type="text" id="dokNomor" class="form-control form-control-sm" placeholder="Contoh: SOP-K3-001">
           </div>
 
-          <div class="lap-preview-box mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <div class="fw-bold small">Daftar Item Transaksi Terpilih (bisa diedit sebelum cetak)</div>
-              <span class="badge bg-primary-subtle text-primary" id="lapItemCountBadge">0 item</span>
-            </div>
-            <div class="table-responsive">
-              <table class="table table-bordered table-sm align-middle mb-0 lap-table-edit">
-                <thead class="table-light" id="lapTableHead"></thead>
-                <tbody id="lapTableBody"></tbody>
-                <tfoot id="lapTableFoot"></tfoot>
-              </table>
-            </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Keterangan Singkat</label>
+            <textarea id="dokKeterangan" class="form-control form-control-sm" rows="2" placeholder="Ringkasan atau catatan dokumen..."></textarea>
           </div>
 
-          <div class="lap-preview-box">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-              <div>
-                <div class="fw-bold small">Penandatangan (TTD)</div>
-                <div class="text-muted" style="font-size:0.75rem;">Pilih dari data sheet <code>user</code> — nama otomatis berformat Kapital Tiap Kata. Centang <strong>Mengetahui</strong> untuk menambahkan tulisan di atas jabatan.</div>
-              </div>
-              <button type="button" class="btn btn-sm btn-outline-primary" onclick="lapTambahTtd()">+ Tambah Penandatangan</button>
-            </div>
-            <div id="lapTtdContainer" class="d-flex flex-column gap-2"></div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Upload File (PDF / Gambar / DOC)</label>
+            <input type="file" id="dokFileInput" class="form-control form-control-sm" accept=".pdf,.doc,.docx,image/*">
+            <div class="form-text">Maksimal disarankan kurang dari 10 MB, atau gunakan link Google Drive di bawah.</div>
+          </div>
+
+          <div class="mb-1">
+            <label class="form-label small fw-semibold">Atau Link Google Drive / URL</label>
+            <input type="url" id="dokFileUrl" class="form-control form-control-sm" placeholder="https://drive.google.com/...">
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
-          <button type="button" class="btn btn-primary px-4" onclick="lapCetakPdf()">🖨️ Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sm btn-success" id="btnSimpanDok">Simpan</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="app.js"></script>
-  <script>
-    const PB_MAX_PHOTOS = 10;
-    const NAMA_BULAN_ID = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
-
-    const LAP_COL_DEFS = [
-      { key: 'no', label: 'NO' },
-      { key: 'uraian', label: 'URAIAN KEBUTUHAN' },
-      { key: 'jumlah', label: 'JUMLAH' },
-      { key: 'satuan', label: 'SATUAN' },
-      { key: 'harga', label: 'HARGA' },
-      { key: 'nominal', label: 'NOMINAL' },
-      { key: 'keterangan', label: 'KETERANGAN' }
-    ];
-
-    let lapCols = {
-      no: true,
-      uraian: true,
-      jumlah: true,
-      satuan: true,
-      harga: true,
-      nominal: true,
-      keterangan: true
-    };
-
-    let pbDataCache = [];
-    let danaDataCache = [];
-    let pbUsersCache = [];
-    let pbSelectedRows = new Set();
-    let pbExistingPhotos = [];
-    let pbNewPhotos = [];
-    let pbSortKey = 'tanggal';
-    let pbSortDir = 'desc'; // default: transaksi terakhir di paling atas
-    let lapItems = [];
-    let lapSigners = [];
-    let lapModalInstance = null;
-
-    // Ubah teks ke Huruf Kapital Tiap Kata (contoh: "WAHYONO TRI PRANOTO" -> "Wahyono Tri Pranoto")
-    function toTitleCase_(str) {
-      return String(str || '')
-        .trim()
-        .toLowerCase()
-        .replace(/(^|[\s.,\-/(])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
-    }
-
-    // Ubah tema warna form input sesuai pilihan In (Hijau) / Out (Merah)
-    function pbUpdateJenisTheme_() {
-      const jenisEl = document.getElementById('pbJenis');
-      const jumlahEl = document.getElementById('pbJumlah');
-      const panelEl = document.getElementById('panelInputPembukuan');
-      const badgeEl = document.getElementById('pbJenisBadge');
-      const btnEl = document.getElementById('pbBtnSubmit');
-      const isEdit = !!document.getElementById('pbEditRow').value;
-      const isOut = String(jenisEl.value || '').toLowerCase() === 'out';
-
-      panelEl.classList.toggle('mode-out', isOut);
-      panelEl.classList.toggle('mode-in', !isOut);
-
-      jenisEl.classList.toggle('jenis-out', isOut);
-      jenisEl.classList.toggle('jenis-in', !isOut);
-
-      jumlahEl.classList.toggle('jenis-out', isOut);
-      jumlahEl.classList.toggle('jenis-in', !isOut);
-
-      btnEl.classList.toggle('btn-mode-out', isOut);
-      btnEl.classList.toggle('btn-mode-in', !isOut);
-
-      if (isOut) {
-        badgeEl.className = 'badge bg-danger fs-6 px-3 py-2';
-        badgeEl.textContent = '− UANG KELUAR (OUT)';
-        btnEl.textContent = isEdit ? 'Simpan Perubahan (Out)' : 'Simpan Transaksi (Out)';
-      } else {
-        badgeEl.className = 'badge bg-success fs-6 px-3 py-2';
-        badgeEl.textContent = '+ UANG MASUK (IN)';
-        btnEl.textContent = isEdit ? 'Simpan Perubahan (In)' : 'Simpan Transaksi (In)';
-      }
-    }
-
-    // Format angka ribuan dengan titik (contoh: 2.750.000)
-    function formatInputRibuan_(el, allowNegative = false) {
-      let raw = String(el.value || '');
-      const isNeg = allowNegative && raw.trim().startsWith('-');
-      const digits = raw.replace(/\D/g, '');
-      if (!digits) {
-        el.value = isNeg ? '-' : '';
-        return;
-      }
-      const formatted = Number(digits).toLocaleString('id-ID');
-      el.value = isNeg ? '-' + formatted : formatted;
-    }
-
-    function parseInputRibuan_(val) {
-      const s = String(val || '').trim();
-      if (!s) return 0;
-      const isNeg = s.startsWith('-');
-      const num = Number(s.replace(/\D/g, '')) || 0;
-      return isNeg ? -num : num;
-    }
-
-    function formatAngkaRibuan_(val) {
-      const n = Number(val || 0);
-      if (isNaN(n)) return '0';
-      return Math.round(n).toLocaleString('id-ID');
-    }
-
-    function formatRpRapat_(val) {
-      const n = Math.round(Number(val || 0));
-      return (n < 0 ? '-Rp' : 'Rp') + Math.abs(n).toLocaleString('id-ID');
-    }
-
-    function pbFormatTglShort_(str) {
-      const ms = pbParseTanggalMs_(str);
-      if (!ms) return String(str || '').trim();
-      const d = new Date(ms);
-      const p = n => String(n).padStart(2, '0');
-      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
-    }
-
-    function pbSetDefaultTanggal_() {
-      const now = new Date(), p = n => String(n).padStart(2, '0');
-      document.getElementById('pbTanggal').value = `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}T${p(now.getHours())}:${p(now.getMinutes())}`;
-    }
-
-    function pbToDatetimeLocal_(str) {
-      const s = String(str || '').trim(); if (!s) return '';
-      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}T${iso[4]}:${iso[5]}`;
-      const d = new Date(s), p = n => String(n).padStart(2, '0');
-      return isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-    }
-
-    function pbParseTanggalMs_(str) {
-      const s = String(str || '').trim();
-      if (!s) return 0;
-      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0)).getTime();
-      const d = new Date(s);
-      return isNaN(d.getTime()) ? 0 : d.getTime();
-    }
-
-    function pbParseFotoUrls_(str) {
-      return String(str || '').split(/[\n,]+/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
-    }
-
-    function pbDriveThumbUrl_(url) {
-      const s = String(url || '');
-      const m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
-      return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w300` : s;
-    }
-
-    function pbUpdatePhotoQuota_() {
-      document.getElementById('pbPhotoQuotaBadge').textContent = `${pbExistingPhotos.length + pbNewPhotos.length} / ${PB_MAX_PHOTOS} foto`;
-    }
-
-    function pbOnNewPhotosSelected(e) {
-      const files = Array.from(e.target.files || []);
-      const sisa = PB_MAX_PHOTOS - (pbExistingPhotos.length + pbNewPhotos.length);
-      if (sisa <= 0) { alert(`Kuota maksimal ${PB_MAX_PHOTOS} foto penuh.`); e.target.value = ''; return; }
-      files.slice(0, sisa).forEach(file => pbNewPhotos.push({ file, url: URL.createObjectURL(file), nama: file.name }));
-      e.target.value = '';
-      pbRenderNewPhotos_();
-    }
-
-    function pbRenderNewPhotos_() {
-      pbUpdatePhotoQuota_();
-      const wrap = document.getElementById('pbNewPhotosWrap'), grid = document.getElementById('pbNewPhotosGrid');
-      if (!pbNewPhotos.length) { wrap.style.display = 'none'; grid.innerHTML = ''; return; }
-      wrap.style.display = 'block';
-      grid.innerHTML = pbNewPhotos.map((p, i) => `
-        <div class="ba-photo-item new-item">
-          <img src="${p.url}" alt="${esc(p.nama)}">
-          <div class="small text-truncate mt-1">${esc(p.nama)}</div>
-          <button type="button" class="btn btn-sm btn-outline-danger py-0 mt-1" onclick="URL.revokeObjectURL(pbNewPhotos[${i}].url);pbNewPhotos.splice(${i},1);pbRenderNewPhotos_();">Hapus</button>
-        </div>`).join('');
-    }
-
-    function pbRenderExistingPhotos_() {
-      pbUpdatePhotoQuota_();
-      const wrap = document.getElementById('pbExistingPhotosWrap'), grid = document.getElementById('pbExistingPhotosGrid');
-      if (!pbExistingPhotos.length) { wrap.style.display = 'none'; grid.innerHTML = ''; return; }
-      wrap.style.display = 'block';
-      grid.innerHTML = pbExistingPhotos.map((url, i) => `
-        <div class="ba-photo-item">
-          <a href="${esc(url)}" target="_blank" rel="noopener">
-            <img src="${esc(pbDriveThumbUrl_(url))}" alt="Foto ${i + 1}">
-          </a>
-          <div class="small text-truncate mt-1">Foto ${i + 1}</div>
-          <button type="button" class="btn btn-sm btn-outline-danger py-0 mt-1" onclick="pbExistingPhotos.splice(${i},1);pbRenderExistingPhotos_();">Hapus</button>
-        </div>`).join('');
-    }
-
-    // Ambil saldo pos anggaran dari sheet dana
-    function pbGetSaldoPos_(namaPos) {
-      const target = String(namaPos || '').trim().toLowerCase();
-      if (!target) return null;
-      const found = danaDataCache.find(d => String(d.nama || '').trim().toLowerCase() === target);
-      if (found) return { nama: found.nama, saldo: Number(found.saldo || 0) };
-      return null;
-    }
-
-    function pbTampilSaldoPos_() {
-      const infoEl = document.getElementById('pbSaldoPosInfo');
-      if (!danaDataCache.length) {
-        infoEl.textContent = '⚠️ Tambah Pos Anggaran dulu di bawah sebelum input transaksi.';
-        infoEl.className = 'small mt-1 fw-semibold text-danger';
-        return;
-      }
-      const nama = (document.getElementById('pbPosAnggaran').value || '').trim();
-      if (!nama) {
-        infoEl.textContent = '';
-        infoEl.className = 'small mt-1 fw-semibold text-muted';
-        return;
-      }
-      const res = pbGetSaldoPos_(nama);
-      if (!res) {
-        infoEl.textContent = 'Pos anggaran tidak ditemukan di sheet "dana".';
-        infoEl.className = 'small mt-1 fw-semibold text-danger';
-        return;
-      }
-      const cls = res.saldo < 0 ? 'text-danger' : 'text-success';
-      infoEl.textContent = `Saldo ${res.nama}: ${formatRupiah_(res.saldo)}`;
-      infoEl.className = `small mt-1 fw-semibold ${cls}`;
-    }
-
-    function sinkronOpsiPosAnggaran_() {
-      const selPosInput = document.getElementById('pbPosAnggaran');
-      const btnSubmit = document.getElementById('pbBtnSubmit');
-      const prevInput = selPosInput.value;
-
-      const listDana = danaDataCache
-        .map(r => ({ nama: String(r.nama || '').trim(), saldo: Number(r.saldo || 0) }))
-        .filter(r => r.nama)
-        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
-
-      if (!listDana.length) {
-        selPosInput.innerHTML = '<option value="">-- Belum ada Pos Anggaran --</option>';
-        selPosInput.disabled = true;
-        btnSubmit.disabled = true;
-      } else {
-        selPosInput.disabled = false;
-        btnSubmit.disabled = false;
-        selPosInput.innerHTML =
-          '<option value="">-- Pilih Pos Anggaran --</option>' +
-          listDana.map(d => `<option value="${esc(d.nama)}">${esc(d.nama)} — ${formatRupiah_(d.saldo)}</option>`).join('');
-        if (listDana.some(d => d.nama === prevInput)) selPosInput.value = prevInput;
-      }
-
-      pbTampilSaldoPos_();
-
-      const fromPb = pbDataCache.map(r => String(r.posAnggaran || '').trim()).filter(Boolean);
-      const posFilterSet = [...new Set([...listDana.map(d => d.nama), ...fromPb])].sort((a, b) => a.localeCompare(b, 'id'));
-      const selFilter = document.getElementById('pbFilterPos');
-      const prevFilter = selFilter.value;
-      selFilter.innerHTML = '<option value="">Semua Pos Anggaran</option>' + posFilterSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-      if (posFilterSet.includes(prevFilter)) selFilter.value = prevFilter;
-    }
-
-    // Sorting Data Pembukuan
-    function pbSetSort(key) {
-      if (pbSortKey === key) {
-        pbSortDir = pbSortDir === 'asc' ? 'desc' : 'asc';
-      } else {
-        pbSortKey = key;
-        pbSortDir = (key === 'tanggal' || key === 'no' || key === 'jumlah') ? 'desc' : 'asc';
-      }
-      pbUpdateSortIcons_();
-      pbRenderTable();
-    }
-
-    function pbUpdateSortIcons_() {
-      document.querySelectorAll('th.sortable').forEach(th => {
-        const k = th.getAttribute('data-sort');
-        const icon = document.getElementById('sortIcon-' + k);
-        if (k === pbSortKey) {
-          th.classList.add('active');
-          if (icon) icon.textContent = pbSortDir === 'asc' ? '↑' : '↓';
-        } else {
-          th.classList.remove('active');
-          if (icon) icon.textContent = '↕';
-        }
-      });
-    }
-
-    function pbGetFilteredSortedList_() {
-      const q = (document.getElementById('pbFilterCari').value || '').toLowerCase();
-      const fJenis = document.getElementById('pbFilterJenis').value, fPos = document.getElementById('pbFilterPos').value;
-      const list = pbDataCache
-        .filter(r => (!fJenis || String(r.jenis).toLowerCase() === fJenis.toLowerCase()) && (!fPos || r.posAnggaran === fPos) && (!q || [r.no,r.tanggal,r.jenis,r.keterangan,r.posAnggaran].join(' ').toLowerCase().includes(q)))
-        .slice();
-
-      const factor = pbSortDir === 'asc' ? 1 : -1;
-      list.sort((a, b) => {
-        let cmp = 0;
-        if (pbSortKey === 'no') {
-          cmp = (Number(a.no || 0) - Number(b.no || 0));
-        } else if (pbSortKey === 'tanggal') {
-          cmp = pbParseTanggalMs_(a.tanggal) - pbParseTanggalMs_(b.tanggal);
-          if (cmp === 0) cmp = (Number(a.no || 0) - Number(b.no || 0));
-        } else if (pbSortKey === 'jumlah') {
-          cmp = (Number(a.jumlah || 0) - Number(b.jumlah || 0));
-        } else {
-          cmp = String(a[pbSortKey] || '').localeCompare(String(b[pbSortKey] || ''), 'id', { sensitivity: 'base' });
-        }
-        return cmp * factor;
-      });
-      return list;
-    }
-
-    function pbUpdateSelectedUI_() {
-      const count = pbSelectedRows.size;
-      document.getElementById('pbSelectedCount').textContent = count;
-      document.getElementById('pbBtnClearSelect').classList.toggle('d-none', count === 0);
-
-      const visible = pbGetFilteredSortedList_();
-      const checkAll = document.getElementById('pbCheckAll');
-      if (checkAll) {
-        if (!visible.length) {
-          checkAll.checked = false;
-          checkAll.indeterminate = false;
-        } else {
-          const checkedCount = visible.filter(r => pbSelectedRows.has(String(r.rowNumber))).length;
-          checkAll.checked = checkedCount === visible.length;
-          checkAll.indeterminate = checkedCount > 0 && checkedCount < visible.length;
-        }
-      }
-    }
-
-    function pbToggleSelect(rowNumber, checked) {
-      const key = String(rowNumber);
-      if (checked) pbSelectedRows.add(key);
-      else pbSelectedRows.delete(key);
-      pbUpdateSelectedUI_();
-    }
-
-    function pbToggleSelectAll(checked) {
-      const visible = pbGetFilteredSortedList_();
-      visible.forEach(r => {
-        const key = String(r.rowNumber);
-        if (checked) pbSelectedRows.add(key);
-        else pbSelectedRows.delete(key);
-      });
-      pbRenderTable();
-    }
-
-    function pbClearSelected() {
-      pbSelectedRows.clear();
-      pbRenderTable();
-    }
-
-    async function muatDataPembukuan(force = false) {
-      const apply = (data) => {
-        pbDataCache = Array.isArray(data) ? data : [];
-        const validKeys = new Set(pbDataCache.map(r => String(r.rowNumber)));
-        pbSelectedRows.forEach(k => { if (!validKeys.has(k)) pbSelectedRows.delete(k); });
-        sinkronOpsiPosAnggaran_();
-        pbRenderTable();
-      };
-      try {
-        const data = await fetchWithCache_('pembukuan', { action: 'get_pembukuan' }, { force, onUpdate: apply });
-        apply(data);
-      } catch (e) {
-        document.getElementById('pbTableBody').innerHTML = '<tr><td colspan="9" class="text-center text-danger py-4">Gagal memuat data pembukuan.</td></tr>';
-      }
-    }
-
-    function pbRenderTable() {
-      const list = pbGetFilteredSortedList_();
-
-      let totalIn = 0, totalOut = 0;
-      list.forEach(r => { const j = String(r.jenis||'').toLowerCase(); if (j === 'in') totalIn += Number(r.jumlah||0); else if (j === 'out') totalOut += Number(r.jumlah||0); });
-      document.getElementById('pbTotalIn').textContent = formatRupiah_(totalIn);
-      document.getElementById('pbTotalOut').textContent = formatRupiah_(totalOut);
-      document.getElementById('pbSaldo').textContent = formatRupiah_(totalIn - totalOut);
-      document.getElementById('pbTotalCount').textContent = list.length;
-      danaRenderTable(); // Sinkronkan rekap IN/OUT per Pos Anggaran
-
-      const tbody = document.getElementById('pbTableBody');
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Belum ada data pembukuan.</td></tr>';
-        pbUpdateSelectedUI_();
-        return;
-      }
-      tbody.innerHTML = list.map(r => {
-        const idx = pbDataCache.indexOf(r), isIn = String(r.jenis).toLowerCase() === 'in';
-        const checked = pbSelectedRows.has(String(r.rowNumber)) ? 'checked' : '';
-        const urls = pbParseFotoUrls_(r.fotoUrl);
-        const fotoHtml = urls.length
-          ? urls.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="badge bg-light text-primary border text-decoration-none me-1" title="Buka Foto ${i + 1}">📷${urls.length > 1 ? i + 1 : ''}</a>`).join('')
-          : '<span class="text-muted small">-</span>';
-        return `<tr>
-          <td class="text-center"><input type="checkbox" class="form-check-input" ${checked} onchange="pbToggleSelect('${esc(r.rowNumber)}', this.checked)"></td>
-          <td>${esc(r.no)}</td>
-          <td class="text-nowrap">${esc(r.tanggal)}</td>
-          <td><span class="badge ${isIn?'bg-success-subtle text-success':'bg-danger-subtle text-danger'}">${esc(r.jenis)}</span></td>
-          <td>${esc(r.keterangan)}</td>
-          <td class="text-end fw-semibold ${isIn?'text-success':'text-danger'} text-nowrap">${formatRupiah_(r.jumlah)}</td>
-          <td>${esc(r.posAnggaran)}</td>
-          <td class="text-center text-nowrap">${fotoHtml}</td>
-          <td class="text-center text-nowrap"><div class="d-inline-flex gap-1"><button type="button" class="btn-icon btn-icon-edit" onclick="pbMulaiEdit(${idx})">✏️</button><button type="button" class="btn-icon btn-icon-del" onclick="pbHapus(${idx})">🗑</button></div></td>
-        </tr>`;
-      }).join('');
-      pbUpdateSelectedUI_();
-    }
-
-    function pbMulaiEdit(idx) {
-      const r = pbDataCache[idx]; if (!r) return;
-      document.getElementById('pbEditRow').value = r.rowNumber;
-      document.getElementById('pbEditNoLabel').textContent = r.no;
-      document.getElementById('pbEditBanner').classList.replace('d-none', 'd-flex');
-      document.getElementById('pbTanggal').value = pbToDatetimeLocal_(r.tanggal);
-      document.getElementById('pbJenis').value = String(r.jenis).toLowerCase() === 'out' ? 'Out' : 'In';
-      document.getElementById('pbJumlah').value = formatAngkaRibuan_(r.jumlah);
-      document.getElementById('pbPosAnggaran').value = r.posAnggaran;
-      pbTampilSaldoPos_();
-      document.getElementById('pbKeterangan').value = r.keterangan;
-      pbExistingPhotos = pbParseFotoUrls_(r.fotoUrl);
-      pbRenderExistingPhotos_();
-      pbNewPhotos.forEach(p => URL.revokeObjectURL(p.url));
-      pbNewPhotos = [];
-      pbRenderNewPhotos_();
-      pbUpdateJenisTheme_();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function pbBatalEdit() {
-      document.getElementById('pbEditRow').value = '';
-      document.getElementById('pbEditBanner').classList.replace('d-flex', 'd-none');
-      document.getElementById('formPembukuan').reset();
-      document.getElementById('pbStatusMsg').textContent = '';
-      pbExistingPhotos = [];
-      pbRenderExistingPhotos_();
-      pbNewPhotos.forEach(p => URL.revokeObjectURL(p.url));
-      pbNewPhotos = [];
-      pbRenderNewPhotos_();
-      pbTampilSaldoPos_();
-      pbSetDefaultTanggal_();
-      pbUpdateJenisTheme_();
-    }
-
-    async function pbSimpan(e) {
-      e.preventDefault();
-      const posDipilih = (document.getElementById('pbPosAnggaran').value || '').trim();
-      if (!danaDataCache.length || !danaDataCache.some(d => String(d.nama || '').trim() === posDipilih)) {
-        const st = document.getElementById('pbStatusMsg');
-        st.className = 'small fw-semibold text-danger';
-        st.textContent = '⚠️ Pilih Pos Anggaran yang sudah terdaftar di sheet "dana" terlebih dahulu.';
-        return;
-      }
-
-      const editRow = document.getElementById('pbEditRow').value, isEdit = !!editRow;
-      setLoading(true);
-      try {
-        const fotos = [];
-        for (const np of pbNewPhotos) {
-          fotos.push({ name: np.nama, base64: await kompresGambarKeBase64_(np.file, 1024, 0.75) });
-        }
-        const payload = {
-          action: isEdit ? 'edit_pembukuan' : 'simpan_pembukuan',
-          rowNumber: editRow,
-          tanggal: document.getElementById('pbTanggal').value,
-          jenis: document.getElementById('pbJenis').value,
-          keterangan: document.getElementById('pbKeterangan').value.trim(),
-          jumlah: parseInputRibuan_(document.getElementById('pbJumlah').value),
-          posAnggaran: posDipilih,
-          fotos,
-          existingFotos: pbExistingPhotos
-        };
-        const res = await callApi(payload);
-        const st = document.getElementById('pbStatusMsg');
-        st.className = res.status === 'success' ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
-        st.textContent = res.message || '';
-        if (res.status === 'success') {
-          pbBatalEdit();
-          await Promise.all([muatDataPembukuan(true), muatDataDana(true)]);
-        }
-      } finally { setLoading(false); }
-    }
-
-    async function pbHapus(idx) {
-      const r = pbDataCache[idx]; if (!r) return;
-      if (!await tampilConfirmHapus('Hapus Transaksi?', `Transaksi No. <strong>${esc(r.no)}</strong> (${esc(r.keterangan)} - ${formatRupiah_(r.jumlah)}) beserta fotonya akan dihapus.`)) return;
-      setLoading(true);
-      try {
-        const res = await callApi({ action: 'hapus_pembukuan', rowNumber: r.rowNumber });
-        if (res.status === 'success') {
-          pbSelectedRows.delete(String(r.rowNumber));
-          await Promise.all([muatDataPembukuan(true), muatDataDana(true)]);
-        } else alert(res.message || 'Gagal menghapus.');
-      } finally { setLoading(false); }
-    }
-
-    // === MASTER USER UNTUK TTD LAPORAN (SHEET: user via action masteruser) ===
-    async function muatMasterUsers_() {
-      try {
-        const res = await callApi({ action: 'masteruser' });
-        if (res && Array.isArray(res.data)) {
-          pbUsersCache = res.data.slice().sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id'));
-        }
-      } catch (e) {
-        pbUsersCache = [];
-      }
-    }
-
-    // === LAPORAN KEUANGAN ===
-    function lapRenderColToggles_() {
-      const wrap = document.getElementById('lapColToggles');
-      wrap.innerHTML = LAP_COL_DEFS.map(col => `
-        <label class="lap-col-pill">
-          <input type="checkbox" class="form-check-input m-0" ${lapCols[col.key] ? 'checked' : ''} onchange="lapToggleCol_('${col.key}', this.checked)">
-          <span>${col.label}</span>
-        </label>
-      `).join('');
-    }
-
-    function lapToggleCol_(key, checked) {
-      const activeCount = Object.values(lapCols).filter(Boolean).length;
-      if (!checked && activeCount <= 1) {
-        alert('Minimal 1 kolom harus ditampilkan.');
-        lapRenderColToggles_();
-        return;
-      }
-      lapCols[key] = checked;
-      lapRenderItems_();
-    }
-
-    async function lapBukaModal() {
-      if (!pbSelectedRows.size) {
-        alert('Centang minimal 1 transaksi di tabel pembukuan terlebih dahulu.');
-        return;
-      }
-
-      if (!pbUsersCache.length) {
-        setLoading(true);
-        try { await muatMasterUsers_(); } finally { setLoading(false); }
-      }
-
-      const selected = pbDataCache
-        .filter(r => pbSelectedRows.has(String(r.rowNumber)))
-        .slice()
-        .sort((a, b) => pbParseTanggalMs_(a.tanggal) - pbParseTanggalMs_(b.tanggal));
-
-      lapItems = selected.map(r => ({
-        uraian: String(r.keterangan || '').trim(),
-        qty: 1,
-        satuan: 'lot',
-        harga: Number(r.jumlah || 0),
-        keterangan: pbFormatTglShort_(r.tanggal)
-      }));
-
-      const refDate = selected.length && pbParseTanggalMs_(selected[0].tanggal)
-        ? new Date(pbParseTanggalMs_(selected[0].tanggal))
-        : new Date();
-      const now = new Date();
-      document.getElementById('lapJudul2').value = `${NAMA_BULAN_ID[refDate.getMonth()]} ${refDate.getFullYear()}`;
-      document.getElementById('lapKotaTanggal').value = `Madiun, ${now.getDate()} ${NAMA_BULAN_ID[now.getMonth()]} ${now.getFullYear()}`;
-
-      if (!lapSigners.length) {
-        const u0 = pbUsersCache[0] || { nama: '', jabatan: '' };
-        const u1 = pbUsersCache[1] || { nama: '', jabatan: '' };
-        lapSigners = [
-          {
-            userIdx: pbUsersCache.length > 0 ? '0' : '',
-            showMengetahui: false,
-            prefix: 'Mengetahui',
-            jabatan: u0.jabatan || '',
-            nama: toTitleCase_(u0.nama || '')
-          },
-          {
-            userIdx: pbUsersCache.length > 1 ? '1' : '',
-            showMengetahui: true,
-            prefix: 'Mengetahui',
-            jabatan: u1.jabatan || '',
-            nama: toTitleCase_(u1.nama || '')
-          }
-        ];
-      }
-
-      lapRenderColToggles_();
-      lapRenderItems_();
-      lapRenderTtd_();
-
-      if (!lapModalInstance) {
-        lapModalInstance = new bootstrap.Modal(document.getElementById('modalLaporanKeuangan'));
-      }
-      lapModalInstance.show();
-    }
-
-    function lapBuildTotalRowHtml_(total, includeHapusCol) {
-      if (!lapCols.nominal) return '';
-      const activeKeys = LAP_COL_DEFS.map(c => c.key).filter(k => lapCols[k]);
-      const nomIdx = activeKeys.indexOf('nominal');
-      const hasKet = lapCols.keterangan;
-      let html = '<tr class="fw-bold table-light">';
-      if (nomIdx === 0) {
-        html += `<td class="text-end text-nowrap" id="lapTotalNominal">TOTAL: ${formatRpRapat_(total)}</td>`;
-      } else if (lapCols.no && nomIdx >= 2) {
-        html += `<td></td><td colspan="${nomIdx - 1}">TOTAL</td>`;
-        html += `<td class="text-end text-nowrap" id="lapTotalNominal">${formatRpRapat_(total)}</td>`;
-      } else {
-        html += `<td colspan="${nomIdx}">TOTAL</td>`;
-        html += `<td class="text-end text-nowrap" id="lapTotalNominal">${formatRpRapat_(total)}</td>`;
-      }
-      if (hasKet) html += '<td></td>';
-      if (includeHapusCol) html += '<td></td>';
-      html += '</tr>';
-      return html;
-    }
-
-    function lapRenderItems_() {
-      const thead = document.getElementById('lapTableHead');
-      const tbody = document.getElementById('lapTableBody');
-      const tfoot = document.getElementById('lapTableFoot');
-      document.getElementById('lapItemCountBadge').textContent = `${lapItems.length} item`;
-
-      const widthMap = {
-        no: '45px', uraian: '', jumlah: '75px', satuan: '85px',
-        harga: '125px', nominal: '130px', keterangan: '115px'
-      };
-      const headCols = LAP_COL_DEFS
-        .filter(c => lapCols[c.key])
-        .map(c => `<th${widthMap[c.key] ? ` style="width:${widthMap[c.key]};"` : ''}>${c.label}</th>`)
-        .join('');
-      thead.innerHTML = `<tr>${headCols}<th style="width:45px;">HAPUS</th></tr>`;
-
-      const totalVisible = LAP_COL_DEFS.filter(c => lapCols[c.key]).length + 1;
-      if (!lapItems.length) {
-        tbody.innerHTML = `<tr><td colspan="${totalVisible}" class="text-center text-muted py-3">Tidak ada item terpilih.</td></tr>`;
-        tfoot.innerHTML = '';
-        return;
-      }
-
-      let total = 0;
-      tbody.innerHTML = lapItems.map((it, i) => {
-        const nominal = Number(it.qty || 0) * Number(it.harga || 0);
-        total += nominal;
-        const cells = [];
-        if (lapCols.no) cells.push(`<td class="text-center">${i + 1}</td>`);
-        if (lapCols.uraian) cells.push(`<td><input type="text" class="form-control form-control-sm" value="${esc(it.uraian)}" oninput="lapItems[${i}].uraian=this.value"></td>`);
-        if (lapCols.jumlah) cells.push(`<td><input type="number" min="0" step="any" class="form-control form-control-sm text-center" value="${it.qty}" oninput="lapItems[${i}].qty=Number(this.value||0); lapUpdateNominal_(${i})"></td>`);
-        if (lapCols.satuan) cells.push(`<td><input type="text" class="form-control form-control-sm text-center" value="${esc(it.satuan)}" oninput="lapItems[${i}].satuan=this.value"></td>`);
-        if (lapCols.harga) cells.push(`<td><input type="text" inputmode="numeric" class="form-control form-control-sm text-end" value="${formatAngkaRibuan_(it.harga)}" oninput="formatInputRibuan_(this,false); lapItems[${i}].harga=parseInputRibuan_(this.value); lapUpdateNominal_(${i})"></td>`);
-        if (lapCols.nominal) cells.push(`<td class="text-end fw-semibold text-nowrap" id="lapNom-${i}">${formatRpRapat_(nominal)}</td>`);
-        if (lapCols.keterangan) cells.push(`<td><input type="text" class="form-control form-control-sm text-center" value="${esc(it.keterangan)}" oninput="lapItems[${i}].keterangan=this.value"></td>`);
-        cells.push(`<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="lapItems.splice(${i},1); lapRenderItems_();">✕</button></td>`);
-        return `<tr>${cells.join('')}</tr>`;
-      }).join('');
-
-      tfoot.innerHTML = lapBuildTotalRowHtml_(total, true);
-    }
-
-    function lapUpdateNominal_(i) {
-      const it = lapItems[i];
-      if (!it) return;
-      const el = document.getElementById('lapNom-' + i);
-      if (el) el.textContent = formatRpRapat_(Number(it.qty || 0) * Number(it.harga || 0));
-      let total = 0;
-      lapItems.forEach(x => { total += Number(x.qty || 0) * Number(x.harga || 0); });
-      const totEl = document.getElementById('lapTotalNominal');
-      if (totEl) {
-        const activeKeys = LAP_COL_DEFS.map(c => c.key).filter(k => lapCols[k]);
-        totEl.textContent = activeKeys.indexOf('nominal') === 0
-          ? `TOTAL: ${formatRpRapat_(total)}`
-          : formatRpRapat_(total);
-      }
-    }
-
-    function lapRenderTtd_() {
-      const wrap = document.getElementById('lapTtdContainer');
-      const userOptions = '<option value="">-- Pilih User (Sheet: user) --</option>' +
-        pbUsersCache.map((u, idx) => `<option value="${idx}">${esc(toTitleCase_(u.nama))}${u.jabatan ? ' — ' + esc(toTitleCase_(u.jabatan)) : ''}</option>`).join('');
-
-      wrap.innerHTML = lapSigners.map((s, i) => `
-        <div class="row g-2 align-items-end border rounded p-2 bg-white">
-          <div class="col-md-3">
-            <label class="form-label small mb-1">Ambil dari User #${i + 1}</label>
-            <select class="form-select form-select-sm" onchange="lapPilihUserTtd_(${i}, this.value)">
-              ${userOptions}
-            </select>
-          </div>
-          <div class="col-md-2">
-            <div class="form-check mb-1">
-              <input type="checkbox" class="form-check-input" id="ttdMgt-${i}" ${s.showMengetahui ? 'checked' : ''} onchange="lapSigners[${i}].showMengetahui=this.checked; document.getElementById('ttdPref-${i}').disabled=!this.checked;">
-              <label class="form-check-label small" for="ttdMgt-${i}">Atas jabatan</label>
-            </div>
-            <input type="text" class="form-control form-control-sm" id="ttdPref-${i}" value="${esc(s.prefix !== undefined ? s.prefix : 'Mengetahui')}" ${s.showMengetahui ? '' : 'disabled'} placeholder="Mengetahui" oninput="lapSigners[${i}].prefix=this.value">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small mb-1">Jabatan</label>
-            <input type="text" class="form-control form-control-sm" value="${esc(toTitleCase_(s.jabatan))}" placeholder="Contoh: TL K3LK ULTG Madiun" oninput="lapSigners[${i}].jabatan=this.value" onblur="this.value=toTitleCase_(this.value); lapSigners[${i}].jabatan=this.value;">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small mb-1">Nama (Kapital Tiap Kata)</label>
-            <input type="text" class="form-control form-control-sm" value="${esc(s.nama)}" placeholder="Nama penandatangan" oninput="lapSigners[${i}].nama=this.value" onblur="this.value=toTitleCase_(this.value); lapSigners[${i}].nama=this.value;">
-          </div>
-          <div class="col-md-1 text-end">
-            <button type="button" class="btn btn-sm btn-outline-danger w-100" title="Hapus penandatangan" onclick="lapHapusTtd(${i})">🗑</button>
-          </div>
-        </div>
-      `).join('');
-
-      wrap.querySelectorAll('select').forEach((sel, i) => {
-        if (lapSigners[i] && lapSigners[i].userIdx !== undefined && lapSigners[i].userIdx !== '') {
-          sel.value = String(lapSigners[i].userIdx);
-        }
-      });
-    }
-
-    function lapPilihUserTtd_(idx, userIdx) {
-      if (userIdx === '') return;
-      const u = pbUsersCache[Number(userIdx)];
-      if (!u) return;
-      lapSigners[idx].userIdx = userIdx;
-      lapSigners[idx].nama = toTitleCase_(u.nama || '');
-      lapSigners[idx].jabatan = toTitleCase_(u.jabatan || '');
-      lapRenderTtd_();
-    }
-
-    function lapTambahTtd() {
-      lapSigners.push({ userIdx: '', showMengetahui: false, prefix: 'Mengetahui', jabatan: '', nama: '' });
-      lapRenderTtd_();
-    }
-
-    function lapHapusTtd(idx) {
-      lapSigners.splice(idx, 1);
-      lapRenderTtd_();
-    }
-
-    function lapFormatSignerJabatanHtml_(s) {
-      const prefix = s.showMengetahui ? String(s.prefix || 'Mengetahui').trim() : '';
-      const jab = toTitleCase_(s.jabatan || '');
-      if (prefix && jab) return `<div>${esc(prefix)}</div><div>${esc(jab)}</div>`;
-      if (prefix) return `<div>${esc(prefix)}</div>`;
-      return `<div>${esc(jab)}</div>`;
-    }
-
-    function lapCetakPdf() {
-      if (!lapItems.length) {
-        alert('Tidak ada item untuk dicetak.');
-        return;
-      }
-
-      const judul1 = document.getElementById('lapJudul1').value.trim();
-      const judul2 = document.getElementById('lapJudul2').value.trim();
-      const kotaTgl = document.getElementById('lapKotaTanggal').value.trim();
-
-      const printWidthMap = {
-        no: '42px', uraian: '', jumlah: '72px', satuan: '78px',
-        harga: '105px', nominal: '115px', keterangan: '110px'
-      };
-      const theadCols = LAP_COL_DEFS
-        .filter(c => lapCols[c.key])
-        .map(c => `<th${printWidthMap[c.key] ? ` style="width:${printWidthMap[c.key]};"` : ''}>${c.label}</th>`)
-        .join('');
-
-      let total = 0;
-      const rowsHtml = lapItems.map((it, i) => {
-        const nom = Number(it.qty || 0) * Number(it.harga || 0);
-        total += nom;
-        const cells = [];
-        if (lapCols.no) cells.push(`<td class="c">${i + 1}</td>`);
-        if (lapCols.uraian) cells.push(`<td>${esc(it.uraian)}</td>`);
-        if (lapCols.jumlah) cells.push(`<td class="c">${esc(it.qty)}</td>`);
-        if (lapCols.satuan) cells.push(`<td class="c">${esc(it.satuan)}</td>`);
-        if (lapCols.harga) cells.push(`<td class="c">${formatAngkaRibuan_(it.harga)}</td>`);
-        if (lapCols.nominal) cells.push(`<td class="c">${formatRpRapat_(nom)}</td>`);
-        if (lapCols.keterangan) cells.push(`<td class="c">${esc(it.keterangan)}</td>`);
-        return `<tr>${cells.join('')}</tr>`;
-      }).join('');
-
-      let totalRowPrint = '';
-      if (lapCols.nominal) {
-        const activeKeys = LAP_COL_DEFS.map(c => c.key).filter(k => lapCols[k]);
-        const nomIdx = activeKeys.indexOf('nominal');
-        totalRowPrint = '<tr class="total-row">';
-        if (nomIdx === 0) {
-          totalRowPrint += `<td class="c">TOTAL: ${formatRpRapat_(total)}</td>`;
-        } else if (lapCols.no && nomIdx >= 2) {
-          totalRowPrint += `<td></td><td colspan="${nomIdx - 1}">TOTAL</td><td class="c">${formatRpRapat_(total)}</td>`;
-        } else {
-          totalRowPrint += `<td colspan="${nomIdx}">TOTAL</td><td class="c">${formatRpRapat_(total)}</td>`;
-        }
-        if (lapCols.keterangan) totalRowPrint += '<td></td>';
-        totalRowPrint += '</tr>';
-      }
-
-      let ttdHtml = '';
-      if (lapSigners.length === 2) {
-        ttdHtml = `<table class="ttd-table">
-          <tr>
-            <td class="ttd-col">${lapFormatSignerJabatanHtml_(lapSigners[0])}</td>
-            <td class="ttd-date">${esc(kotaTgl)}</td>
-            <td class="ttd-col">${lapFormatSignerJabatanHtml_(lapSigners[1])}</td>
-          </tr>
-          <tr>
-            <td class="ttd-space"></td>
-            <td></td>
-            <td class="ttd-space"></td>
-          </tr>
-          <tr>
-            <td class="ttd-col">${esc(toTitleCase_(lapSigners[0].nama))}</td>
-            <td></td>
-            <td class="ttd-col">${esc(toTitleCase_(lapSigners[1].nama))}</td>
-          </tr>
-        </table>`;
-      } else if (lapSigners.length > 0) {
-        const cols = Math.min(lapSigners.length, 4);
-        const gridItems = lapSigners.map(s => `
-          <div class="ttd-grid-item">
-            <div class="ttd-jab">${lapFormatSignerJabatanHtml_(s)}</div>
-            <div class="ttd-space-div"></div>
-            <div class="ttd-nama">${esc(toTitleCase_(s.nama))}</div>
-          </div>
-        `).join('');
-        ttdHtml = `
-          <div class="ttd-date-top">${esc(kotaTgl)}</div>
-          <div class="ttd-grid" style="grid-template-columns: repeat(${cols}, 1fr);">${gridItems}</div>
-        `;
-      } else if (kotaTgl) {
-        ttdHtml = `<div class="ttd-date-top">${esc(kotaTgl)}</div>`;
-      }
-
-      const htmlDoc = `<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <title>${esc(judul1)} - ${esc(judul2)}</title>
-  <style>
-    @page { size: A4 landscape; margin: 14mm; }
-    * { box-sizing: border-box; }
-    body {
-      font-family: Arial, "Segoe UI", sans-serif;
-      color: #000;
-      margin: 0;
-      padding: 16px;
-      font-size: 12px;
-    }
-    .judul {
-      text-align: center;
-      font-weight: 700;
-      font-size: 15px;
-      line-height: 1.35;
-      margin-bottom: 14px;
-    }
-    table.lap {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 22px;
-    }
-    table.lap th, table.lap td {
-      border: 1px solid #000;
-      padding: 6px 8px;
-      font-size: 11.5px;
-    }
-    table.lap th {
-      text-align: center;
-      font-weight: 700;
-    }
-    table.lap td.c { text-align: center; white-space: nowrap; }
-    table.lap tr.total-row td { font-weight: 700; }
-    table.ttd-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-    }
-    table.ttd-table td {
-      text-align: center;
-      vertical-align: top;
-      font-size: 12px;
-      border: none;
-    }
-    table.ttd-table td.ttd-col { width: 35%; line-height: 1.35; }
-    table.ttd-table td.ttd-date { width: 30%; }
-    table.ttd-table td.ttd-space { height: 58px; }
-    .ttd-date-top {
-      text-align: right;
-      margin-bottom: 14px;
-      font-size: 12px;
-    }
-    .ttd-grid {
-      display: grid;
-      gap: 24px 16px;
-      text-align: center;
-      font-size: 12px;
-    }
-    .ttd-jab { line-height: 1.35; }
-    .ttd-space-div { height: 58px; }
-    .no-print {
-      text-align: right;
-      margin-bottom: 12px;
-    }
-    @media print {
-      body { padding: 0; }
-      .no-print { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="no-print">
-    <button onclick="window.print()" style="padding:6px 14px; font-size:13px; cursor:pointer;">Cetak / Simpan PDF</button>
-  </div>
-  <div class="judul">
-    <div>${esc(judul1)}</div>
-    <div>${esc(judul2)}</div>
-  </div>
-  <table class="lap">
-    <thead>
-      <tr>${theadCols}</tr>
-    </thead>
-    <tbody>
-      ${rowsHtml}
-      ${totalRowPrint}
-    </tbody>
-  </table>
-  ${ttdHtml}
-  <script>
-    window.addEventListener('load', function() {
-      setTimeout(function() { window.print(); }, 250);
-    });
-  <\/script>
-</body>
-</html>`;
-
-      const win = window.open('', '_blank');
-      if (!win) {
-        alert('Popup diblokir browser. Izinkan popup untuk mencetak laporan.');
-        return;
-      }
-      win.document.open();
-      win.document.write(htmlDoc);
-      win.document.close();
-    }
-
-    // === CRUD POS ANGGARAN (SHEET: dana) ===
-    async function muatDataDana(force = false) {
-      const apply = (data) => {
-        danaDataCache = Array.isArray(data) ? data : [];
-        sinkronOpsiPosAnggaran_();
-        danaRenderTable();
-      };
-      try {
-        const data = await fetchWithCache_('dana', { action: 'get_dana' }, { force, onUpdate: apply });
-        apply(data);
-      } catch (e) {
-        document.getElementById('danaTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">Gagal memuat data pos anggaran.</td></tr>';
-      }
-    }
-
-    function danaRenderTable() {
-      const tbody = document.getElementById('danaTableBody');
-      const totalInEl = document.getElementById('danaTotalIn');
-      const totalOutEl = document.getElementById('danaTotalOut');
-      const totalSaldoEl = document.getElementById('danaTotalSaldo');
-
-      // Rekap seluruh transaksi berdasarkan nama Pos Anggaran.
-      // Menggunakan pbDataCache (semua transaksi), bukan daftar yang sedang difilter.
-      const rekapPos = new Map();
-      pbDataCache.forEach(trx => {
-        const namaPos = String(trx.posAnggaran || '').trim().toLowerCase();
-        if (!namaPos) return;
-
-        if (!rekapPos.has(namaPos)) rekapPos.set(namaPos, { masuk: 0, keluar: 0 });
-        const rekap = rekapPos.get(namaPos);
-        const jumlah = Number(trx.jumlah || 0);
-        const jenis = String(trx.jenis || '').trim().toLowerCase();
-
-        if (jenis === 'in') rekap.masuk += jumlah;
-        else if (jenis === 'out') rekap.keluar += jumlah;
-      });
-
-      if (!danaDataCache.length) {
-        totalInEl.textContent = formatRupiah_(0);
-        totalOutEl.textContent = formatRupiah_(0);
-        totalSaldoEl.textContent = formatRupiah_(0);
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pos anggaran di sheet "dana".</td></tr>';
-        return;
-      }
-
-      let totalIn = 0, totalOut = 0, totalSaldo = 0;
-      tbody.innerHTML = danaDataCache.map((r, idx) => {
-        const namaKey = String(r.nama || '').trim().toLowerCase();
-        const rekap = rekapPos.get(namaKey) || { masuk: 0, keluar: 0 };
-        const saldo = Number(r.saldo || 0);
-
-        totalIn += rekap.masuk;
-        totalOut += rekap.keluar;
-        totalSaldo += saldo;
-
-        const saldoClass = saldo < 0 ? 'text-danger' : 'text-primary';
-        return `<tr>
-          <td>${esc(r.no)}</td>
-          <td class="fw-medium">${esc(r.nama)}</td>
-          <td class="text-end fw-semibold text-success text-nowrap">${formatRupiah_(rekap.masuk)}</td>
-          <td class="text-end fw-semibold text-danger text-nowrap">${formatRupiah_(rekap.keluar)}</td>
-          <td class="text-end fw-semibold ${saldoClass} text-nowrap">${formatRupiah_(saldo)}</td>
-          <td class="text-center text-nowrap">
-            <div class="d-inline-flex gap-1">
-              <button type="button" class="btn-icon btn-icon-edit" onclick="danaMulaiEdit(${idx})">✏️</button>
-              <button type="button" class="btn-icon btn-icon-del" onclick="danaHapus(${idx})">🗑</button>
-            </div>
-          </td>
-        </tr>`;
-      }).join('');
-
-      totalInEl.textContent = formatRupiah_(totalIn);
-      totalOutEl.textContent = formatRupiah_(totalOut);
-      totalSaldoEl.textContent = formatRupiah_(totalSaldo);
-    }
-
-    function danaMulaiEdit(idx) {
-      const r = danaDataCache[idx]; if (!r) return;
-      document.getElementById('danaEditRow').value = r.rowNumber;
-      document.getElementById('danaEditNoLabel').textContent = r.no;
-      document.getElementById('danaEditBanner').classList.replace('d-none', 'd-flex');
-      document.getElementById('danaNama').value = r.nama || '';
-      document.getElementById('danaSaldo').value = formatAngkaRibuan_(r.saldo);
-      document.getElementById('danaBtnSubmit').textContent = 'Simpan Perubahan';
-      document.getElementById('panelPosAnggaran').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function danaBatalEdit() {
-      document.getElementById('danaEditRow').value = '';
-      document.getElementById('danaEditBanner').classList.replace('d-flex', 'd-none');
-      document.getElementById('danaBtnSubmit').textContent = 'Tambah Pos';
-      document.getElementById('formDana').reset();
-      document.getElementById('danaSaldo').value = '0';
-      document.getElementById('danaStatusMsg').textContent = '';
-    }
-
-    async function danaSimpan(e) {
-      e.preventDefault();
-      const editRow = document.getElementById('danaEditRow').value;
-      const isEdit = !!editRow;
-      const nama = document.getElementById('danaNama').value.trim();
-      const saldo = parseInputRibuan_(document.getElementById('danaSaldo').value);
-      if (!nama) return;
-
-      setLoading(true);
-      try {
-        const res = await callApi({
-          action: isEdit ? 'edit_dana' : 'simpan_dana',
-          rowNumber: editRow,
-          nama,
-          saldo
-        });
-        const st = document.getElementById('danaStatusMsg');
-        st.className = res.status === 'success' ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
-        st.textContent = res.message || '';
-        if (res.status === 'success') {
-          danaBatalEdit();
-          await muatDataDana(true);
-        }
-      } finally { setLoading(false); }
-    }
-
-    async function danaHapus(idx) {
-      const r = danaDataCache[idx]; if (!r) return;
-      if (!await tampilConfirmHapus('Hapus Pos Anggaran?', `Pos Anggaran <strong>${esc(r.nama)}</strong> (Saldo: ${formatRupiah_(r.saldo)}) akan dihapus dari sheet "dana".`)) return;
-      setLoading(true);
-      try {
-        const res = await callApi({ action: 'hapus_dana', rowNumber: r.rowNumber });
-        if (res.status === 'success') await muatDataDana(true);
-        else alert(res.message || 'Gagal menghapus pos anggaran.');
-      } finally { setLoading(false); }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      initPage('pembukuan', () => {
-        if (!isRootUser_()) { alert('Menu Pembukuan hanya untuk user root.'); window.location.replace('beranda.html'); return; }
-        pbSetDefaultTanggal_();
-        pbUpdateSortIcons_();
-        pbUpdateJenisTheme_();
-        muatDataPembukuan();
-        muatDataDana();
-        muatMasterUsers_();
-      });
-    });
-  </script>
+  <script src="app.js?v=2"></script>
+  <script src="assets/js/dokumen.js?v=3"></script>
 </body>
 </html>
