@@ -24,6 +24,19 @@
           <div class="ai-field"><label for="providerSelect">Provider AI</label><select id="providerSelect" class="form-select"><option value="auto">Otomatis (Hybrid)</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select></div>
           <div id="providerInfo" class="ai-provider-info">Memeriksa konfigurasi provider…</div>
         </section>
+        
+<section class="ai-history-panel">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <b>Riwayat Percakapan</b>
+    <button type="button" id="newChatBtn" class="btn btn-sm btn-outline-primary">
+      + Chat Baru
+    </button>
+  </div>
+  <div id="chatHistoryList" class="ai-history-list">
+    <small class="text-muted">Memuat riwayat...</small>
+  </div>
+</section>
+
         <section id="chatBox" class="ai-chat-box" aria-live="polite"><div class="ai-assistant-msg"><b>AI K3LK</b><p>Selamat datang. Silakan masukkan pertanyaan atau instruksi pekerjaan K3LK.</p></div></section>
         <form id="chatForm" class="ai-composer"><textarea id="messageInput" class="form-control" rows="3" maxlength="12000" placeholder="Contoh: Buatkan laporan K3 harian kegiatan inspeksi APAR di GI Madiun…" required></textarea><div class="ai-composer-foot"><small id="charCount">0 / 12000</small><button id="sendBtn" class="btn-ai-send" type="submit">Kirim pertanyaan ↗</button></div></form>
         <div class="ai-disclaimer">AI merupakan alat bantu. Verifikasi fakta, regulasi, dan rekomendasi keselamatan sebelum diterapkan.</div>
