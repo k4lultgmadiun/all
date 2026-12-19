@@ -79,8 +79,9 @@
                   <span>Pos Anggaran *</span>
                   <a href="#panelPosAnggaran" class="small text-decoration-none fw-medium">Kelola Pos</a>
                 </label>
-                <input type="text" id="pbPosAnggaran" class="form-control" list="pbPosList" placeholder="Pilih atau ketik Pos Anggaran" oninput="pbTampilSaldoPos_()" onchange="pbTampilSaldoPos_()" required>
-                <datalist id="pbPosList"></datalist>
+                <select id="pbPosAnggaran" class="form-select" onchange="pbTampilSaldoPos_()" required>
+                  <option value="">-- Memuat Pos Anggaran --</option>
+                </select>
                 <div id="pbSaldoPosInfo" class="small mt-1 fw-semibold text-muted"></div>
               </div>
               <div class="col-12">
@@ -321,29 +322,22 @@
         </div>`).join('');
     }
 
-    // Ambil saldo pos anggaran (prioritas dari sheet dana, jika tidak ada hitung dari transaksi uud)
+    // Ambil saldo pos anggaran dari sheet dana
     function pbGetSaldoPos_(namaPos) {
       const target = String(namaPos || '').trim().toLowerCase();
       if (!target) return null;
-
       const found = danaDataCache.find(d => String(d.nama || '').trim().toLowerCase() === target);
-      if (found) return { nama: found.nama, saldo: Number(found.saldo || 0), sumber: 'dana' };
-
-      const trxList = pbDataCache.filter(r => String(r.posAnggaran || '').trim().toLowerCase() === target);
-      if (trxList.length > 0) {
-        let saldo = 0;
-        trxList.forEach(r => {
-          const j = String(r.jenis || '').toLowerCase();
-          saldo += (j === 'out' ? -Number(r.jumlah || 0) : Number(r.jumlah || 0));
-        });
-        return { nama: trxList[0].posAnggaran, saldo, sumber: 'uud' };
-      }
-
+      if (found) return { nama: found.nama, saldo: Number(found.saldo || 0) };
       return null;
     }
 
     function pbTampilSaldoPos_() {
       const infoEl = document.getElementById('pbSaldoPosInfo');
+      if (!danaDataCache.length) {
+        infoEl.textContent = '⚠️ Tambah Pos Anggaran dulu di bawah sebelum input transaksi.';
+        infoEl.className = 'small mt-1 fw-semibold text-danger';
+        return;
+      }
       const nama = (document.getElementById('pbPosAnggaran').value || '').trim();
       if (!nama) {
         infoEl.textContent = '';
@@ -352,8 +346,8 @@
       }
       const res = pbGetSaldoPos_(nama);
       if (!res) {
-        infoEl.textContent = 'Pos anggaran baru (belum ada saldo tercatat).';
-        infoEl.className = 'small mt-1 fw-medium text-muted';
+        infoEl.textContent = 'Pos anggaran tidak ditemukan di sheet "dana".';
+        infoEl.className = 'small mt-1 fw-semibold text-danger';
         return;
       }
       const cls = res.saldo < 0 ? 'text-danger' : 'text-success';
@@ -362,22 +356,37 @@
     }
 
     function sinkronOpsiPosAnggaran_() {
-      const fromDana = danaDataCache.map(r => String(r.nama || '').trim()).filter(Boolean);
-      const fromPb = pbDataCache.map(r => String(r.posAnggaran || '').trim()).filter(Boolean);
-      const posSet = [...new Set([...fromDana, ...fromPb])].sort((a, b) => a.localeCompare(b, 'id'));
+      const selPosInput = document.getElementById('pbPosAnggaran');
+      const btnSubmit = document.getElementById('pbBtnSubmit');
+      const prevInput = selPosInput.value;
 
-      document.getElementById('pbPosList').innerHTML = posSet.map(p => {
-        const s = pbGetSaldoPos_(p);
-        const label = s ? `Saldo: ${formatRupiah_(s.saldo)}` : '';
-        return `<option value="${esc(p)}" label="${esc(label)}">`;
-      }).join('');
+      const listDana = danaDataCache
+        .map(r => ({ nama: String(r.nama || '').trim(), saldo: Number(r.saldo || 0) }))
+        .filter(r => r.nama)
+        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
 
-      const sel = document.getElementById('pbFilterPos');
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">Semua Pos Anggaran</option>' + posSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-      if (posSet.includes(prev)) sel.value = prev;
+      if (!listDana.length) {
+        selPosInput.innerHTML = '<option value="">-- Belum ada Pos Anggaran --</option>';
+        selPosInput.disabled = true;
+        btnSubmit.disabled = true;
+      } else {
+        selPosInput.disabled = false;
+        btnSubmit.disabled = false;
+        selPosInput.innerHTML =
+          '<option value="">-- Pilih Pos Anggaran --</option>' +
+          listDana.map(d => `<option value="${esc(d.nama)}">${esc(d.nama)} — ${formatRupiah_(d.saldo)}</option>`).join('');
+        if (listDana.some(d => d.nama === prevInput)) selPosInput.value = prevInput;
+      }
 
       pbTampilSaldoPos_();
+
+      // Filter tabel tetap bisa menampilkan semua pos (dari dana maupun riwayat uud)
+      const fromPb = pbDataCache.map(r => String(r.posAnggaran || '').trim()).filter(Boolean);
+      const posFilterSet = [...new Set([...listDana.map(d => d.nama), ...fromPb])].sort((a, b) => a.localeCompare(b, 'id'));
+      const selFilter = document.getElementById('pbFilterPos');
+      const prevFilter = selFilter.value;
+      selFilter.innerHTML = '<option value="">Semua Pos Anggaran</option>' + posFilterSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      if (posFilterSet.includes(prevFilter)) selFilter.value = prevFilter;
     }
 
     // Sorting Data Pembukuan
@@ -487,6 +496,7 @@
       document.getElementById('pbEditBanner').classList.replace('d-flex', 'd-none');
       document.getElementById('pbBtnSubmit').textContent = 'Simpan Transaksi';
       document.getElementById('formPembukuan').reset();
+      document.getElementById('pbStatusMsg').textContent = '';
       pbExistingPhotos = [];
       pbRenderExistingPhotos_();
       pbNewPhotos.forEach(p => URL.revokeObjectURL(p.url));
@@ -498,6 +508,14 @@
 
     async function pbSimpan(e) {
       e.preventDefault();
+      const posDipilih = (document.getElementById('pbPosAnggaran').value || '').trim();
+      if (!danaDataCache.length || !danaDataCache.some(d => String(d.nama || '').trim() === posDipilih)) {
+        const st = document.getElementById('pbStatusMsg');
+        st.className = 'small fw-semibold text-danger';
+        st.textContent = '⚠️ Pilih Pos Anggaran yang sudah terdaftar di sheet "dana" terlebih dahulu.';
+        return;
+      }
+
       const editRow = document.getElementById('pbEditRow').value, isEdit = !!editRow;
       setLoading(true);
       try {
@@ -512,7 +530,7 @@
           jenis: document.getElementById('pbJenis').value,
           keterangan: document.getElementById('pbKeterangan').value.trim(),
           jumlah: parseInputRibuan_(document.getElementById('pbJumlah').value),
-          posAnggaran: document.getElementById('pbPosAnggaran').value.trim(),
+          posAnggaran: posDipilih,
           fotos,
           existingFotos: pbExistingPhotos
         };
