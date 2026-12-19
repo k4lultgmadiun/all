@@ -7,12 +7,18 @@
 
   <title>AI Assistant - PT PLN (Persero)</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
 
   <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="assets/css/ai-assistant.css?v=3">
+  <link rel="stylesheet" href="assets/css/ai-assistant.css?v=4">
 </head>
 
 <body>
@@ -29,7 +35,8 @@
         <button
           type="button"
           class="btn-mobile-menu"
-          onclick="toggleSidebar(true)">
+          onclick="toggleSidebar(true)"
+        >
           ☰ Menu
         </button>
 
@@ -40,7 +47,8 @@
 
       <div
         class="small text-muted fw-medium d-none d-sm-block"
-        id="topbarUnit">
+        id="topbarUnit"
+      >
         -
       </div>
 
@@ -50,7 +58,8 @@
 
       <section class="ai-panel">
 
-        <!-- HEADER AI -->
+        <!-- HEADER -->
+
         <div class="ai-page-head">
 
           <div>
@@ -73,7 +82,9 @@
 
         </div>
 
+
         <!-- PENGATURAN AI -->
+
         <section class="ai-toolbar">
 
           <div class="ai-field">
@@ -108,6 +119,7 @@
 
           </div>
 
+
           <div class="ai-field">
 
             <label for="providerSelect">
@@ -132,95 +144,106 @@
 
           </div>
 
+
           <div id="providerInfo" class="ai-provider-info">
             Memeriksa konfigurasi provider…
           </div>
 
         </section>
 
-        <!-- RIWAYAT PERCAKAPAN -->
+
+        <!-- RIWAYAT CHAT -->
+
         <section class="ai-history-panel">
 
-          <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="ai-history-head">
 
-            <b>Riwayat Percakapan</b>
+            <div>
+              <span class="ai-section-label">
+                WORKSPACE
+              </span>
+
+              <b>Riwayat Percakapan</b>
+            </div>
 
             <button
               type="button"
               id="newChatBtn"
-              class="btn btn-sm btn-outline-primary">
-
+              class="btn btn-sm btn-outline-primary"
+            >
               + Chat Baru
-
             </button>
 
           </div>
 
-          <div id="chatHistoryList" class="ai-history-list">
-
+          <div
+            id="chatHistoryList"
+            class="ai-history-list"
+          >
             <small class="text-muted">
               Memuat riwayat...
             </small>
-
           </div>
 
         </section>
 
+
         <!-- AREA CHAT -->
+
         <section
           id="chatBox"
           class="ai-chat-box"
-          aria-live="polite">
+          aria-live="polite"
+        >
 
           <div class="ai-assistant-msg">
-
             <b>AI K3LK</b>
 
             <p>
-              Selamat datang. Silakan masukkan pertanyaan
-              atau instruksi pekerjaan K3LK.
+              Selamat datang. Silakan masukkan pertanyaan atau
+              instruksi pekerjaan K3LK.
             </p>
-
           </div>
 
         </section>
 
-        <!-- FORM CHAT -->
+
+        <!-- COMPOSER -->
+
         <form id="chatForm" class="ai-composer">
 
-          <!-- UPLOAD GAMBAR -->
-          <div class="ai-image-upload mb-3">
+          <div class="ai-image-upload">
 
-            <label for="imageInput" class="form-label fw-semibold">
-
-              <span>📷 Lampirkan Foto untuk Analisis AI</span>
-
+            <label for="imageInput" class="ai-upload-label">
+              <span>＋</span>
+              Lampirkan gambar untuk dianalisis
             </label>
 
             <input
               type="file"
               id="imageInput"
-              class="form-control"
-              accept="image/jpeg,image/png,image/webp">
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+            >
 
-            <small class="text-muted">
-              Format JPG, PNG, WebP. Gambar akan dikompres
-              sebelum dikirim ke AI.
+            <small class="ai-upload-hint">
+              JPG, PNG, WebP · Maksimal 3 MB setelah kompresi.
             </small>
 
-            <div id="imagePreview" class="mt-2"></div>
+            <div id="imagePreview" class="ai-image-preview"></div>
 
           </div>
 
-          <!-- INPUT PERTANYAAN -->
+
           <textarea
             id="messageInput"
             class="form-control"
             rows="3"
             maxlength="12000"
-            placeholder="Contoh: Buatkan laporan K3 harian kegiatan inspeksi APAR di GI Madiun..."></textarea>
+            placeholder="Contoh: Buatkan laporan K3 harian kegiatan inspeksi APAR di GI Madiun…"
+          ></textarea>
 
-          <!-- TOMBOL KIRIM -->
+
           <div class="ai-composer-foot">
 
             <small id="charCount">
@@ -230,22 +253,19 @@
             <button
               id="sendBtn"
               class="btn-ai-send"
-              type="submit">
-
+              type="submit"
+            >
               Kirim pertanyaan ↗
-
             </button>
 
           </div>
 
         </form>
 
-        <!-- DISCLAIMER -->
-        <div class="ai-disclaimer">
 
+        <div class="ai-disclaimer">
           AI merupakan alat bantu. Verifikasi fakta, regulasi,
           dan rekomendasi keselamatan sebelum diterapkan.
-
         </div>
 
       </section>
@@ -256,11 +276,9 @@
 
 </div>
 
-<!-- SCRIPT PORTAL -->
-<script src="app.js?v=3"></script>
 
-<!-- SCRIPT AI ASSISTANT -->
-<script src="assets/js/ai-assistant.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="assets/js/ai-assistant.js?v=4"></script>
 
 </body>
 </html>
