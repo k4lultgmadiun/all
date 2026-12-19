@@ -285,18 +285,22 @@
             <table class="table table-hover table-custom align-middle mb-0">
               <thead>
                 <tr>
-                  <th style="width:70px;">NO</th>
+                  <th style="width:60px;">NO</th>
                   <th>NAMA POS ANGGARAN</th>
+                  <th class="text-end text-success">TOTAL IN</th>
+                  <th class="text-end text-danger">TOTAL OUT</th>
                   <th class="text-end">SALDO</th>
                   <th class="text-center" style="width:90px;">AKSI</th>
                 </tr>
               </thead>
               <tbody id="danaTableBody">
-                <tr><td colspan="4" class="text-center text-muted py-4">Memuat data pos anggaran...</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4">Memuat data pos anggaran...</td></tr>
               </tbody>
               <tfoot>
                 <tr class="fw-bold table-light">
-                  <td colspan="2" class="text-end">Total Saldo Pos Anggaran</td>
+                  <td colspan="2" class="text-end">TOTAL KESELURUHAN</td>
+                  <td class="text-end text-success text-nowrap" id="danaTotalIn">Rp 0</td>
+                  <td class="text-end text-danger text-nowrap" id="danaTotalOut">Rp 0</td>
                   <td class="text-end text-primary text-nowrap" id="danaTotalSaldo">Rp 0</td>
                   <td></td>
                 </tr>
@@ -750,6 +754,7 @@
       document.getElementById('pbTotalOut').textContent = formatRupiah_(totalOut);
       document.getElementById('pbSaldo').textContent = formatRupiah_(totalIn - totalOut);
       document.getElementById('pbTotalCount').textContent = list.length;
+      danaRenderTable(); // Sinkronkan rekap IN/OUT per Pos Anggaran
 
       const tbody = document.getElementById('pbTableBody');
       if (!list.length) {
@@ -1318,25 +1323,56 @@
         const data = await fetchWithCache_('dana', { action: 'get_dana' }, { force, onUpdate: apply });
         apply(data);
       } catch (e) {
-        document.getElementById('danaTableBody').innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Gagal memuat data pos anggaran.</td></tr>';
+        document.getElementById('danaTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">Gagal memuat data pos anggaran.</td></tr>';
       }
     }
 
     function danaRenderTable() {
       const tbody = document.getElementById('danaTableBody');
+      const totalInEl = document.getElementById('danaTotalIn');
+      const totalOutEl = document.getElementById('danaTotalOut');
+      const totalSaldoEl = document.getElementById('danaTotalSaldo');
+
+      // Rekap seluruh transaksi berdasarkan nama Pos Anggaran.
+      // Menggunakan pbDataCache (semua transaksi), bukan daftar yang sedang difilter.
+      const rekapPos = new Map();
+      pbDataCache.forEach(trx => {
+        const namaPos = String(trx.posAnggaran || '').trim().toLowerCase();
+        if (!namaPos) return;
+
+        if (!rekapPos.has(namaPos)) rekapPos.set(namaPos, { masuk: 0, keluar: 0 });
+        const rekap = rekapPos.get(namaPos);
+        const jumlah = Number(trx.jumlah || 0);
+        const jenis = String(trx.jenis || '').trim().toLowerCase();
+
+        if (jenis === 'in') rekap.masuk += jumlah;
+        else if (jenis === 'out') rekap.keluar += jumlah;
+      });
+
       if (!danaDataCache.length) {
-        document.getElementById('danaTotalSaldo').textContent = formatRupiah_(0);
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Belum ada pos anggaran di sheet "dana".</td></tr>';
+        totalInEl.textContent = formatRupiah_(0);
+        totalOutEl.textContent = formatRupiah_(0);
+        totalSaldoEl.textContent = formatRupiah_(0);
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pos anggaran di sheet "dana".</td></tr>';
         return;
       }
-      let totalSaldo = 0;
+
+      let totalIn = 0, totalOut = 0, totalSaldo = 0;
       tbody.innerHTML = danaDataCache.map((r, idx) => {
+        const namaKey = String(r.nama || '').trim().toLowerCase();
+        const rekap = rekapPos.get(namaKey) || { masuk: 0, keluar: 0 };
         const saldo = Number(r.saldo || 0);
+
+        totalIn += rekap.masuk;
+        totalOut += rekap.keluar;
         totalSaldo += saldo;
-        const saldoClass = saldo < 0 ? 'text-danger' : 'text-success';
+
+        const saldoClass = saldo < 0 ? 'text-danger' : 'text-primary';
         return `<tr>
           <td>${esc(r.no)}</td>
           <td class="fw-medium">${esc(r.nama)}</td>
+          <td class="text-end fw-semibold text-success text-nowrap">${formatRupiah_(rekap.masuk)}</td>
+          <td class="text-end fw-semibold text-danger text-nowrap">${formatRupiah_(rekap.keluar)}</td>
           <td class="text-end fw-semibold ${saldoClass} text-nowrap">${formatRupiah_(saldo)}</td>
           <td class="text-center text-nowrap">
             <div class="d-inline-flex gap-1">
@@ -1346,7 +1382,10 @@
           </td>
         </tr>`;
       }).join('');
-      document.getElementById('danaTotalSaldo').textContent = formatRupiah_(totalSaldo);
+
+      totalInEl.textContent = formatRupiah_(totalIn);
+      totalOutEl.textContent = formatRupiah_(totalOut);
+      totalSaldoEl.textContent = formatRupiah_(totalSaldo);
     }
 
     function danaMulaiEdit(idx) {
