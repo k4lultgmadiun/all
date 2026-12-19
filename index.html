@@ -545,6 +545,7 @@
 
         if (data.status === 'success') {
           const userData = {
+            token: data.token || '',
             nip: data.nip,
             nama: data.nama,
             pusat: data.pusat,
