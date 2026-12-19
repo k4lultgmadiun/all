@@ -15,6 +15,18 @@ function isRootUser_() {
   return checks.includes('root');
 }
 
+function getSessionToken_() {
+  try {
+    if (userAktif && userAktif.token) return userAktif.token;
+    const raw = localStorage.getItem(SESI_LOGIN_STORAGE_KEY);
+    if (!raw) return '';
+    const sesi = JSON.parse(raw);
+    return (sesi && sesi.token) ? sesi.token : '';
+  } catch (e) {
+    return '';
+  }
+}
+
 function formatRupiah_(n) {
   return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 }
@@ -51,12 +63,32 @@ function getLevelUser_() {
 }
 
 async function callApi(payload) {
+  const token = getSessionToken_();
+  const bodyPayload = Object.assign({}, payload, token ? { token } : {});
+
   const res = await fetch(WEB_APP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(bodyPayload)
   });
-  return JSON.parse(await res.text());
+
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new Error('Respons server bukan JSON valid.');
+  }
+
+  if (json && json.status === 'unauthorized') {
+    clearAllCache_();
+    localStorage.removeItem(SESI_LOGIN_STORAGE_KEY);
+    alert(json.message || 'Sesi habis atau tidak valid. Silakan login ulang.');
+    window.location.replace('index.html');
+    return json;
+  }
+
+  return json;
 }
 
 function kompresGambarKeBase64_(file, maxWidth = 1000, quality = 0.75) {
@@ -111,7 +143,17 @@ function toggleSidebar(buka) {
   document.getElementById('sidebarBackdrop')?.classList.toggle('open', buka);
 }
 
-function logoutUser() {
+async function logoutUser() {
+  const token = getSessionToken_();
+  if (token) {
+    try {
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'logout', token })
+      });
+    } catch (e) {}
+  }
   clearAllCache_();
   localStorage.removeItem(SESI_LOGIN_STORAGE_KEY);
   window.location.replace('index.html');
@@ -208,7 +250,11 @@ function initPage(activePage, onReady) {
   if (!raw) { window.location.replace('index.html'); return; }
   try {
     userAktif = JSON.parse(raw);
-    if (!userAktif || !userAktif.nip) { window.location.replace('index.html'); return; }
+    if (!userAktif || !userAktif.nip || !userAktif.token) {
+      localStorage.removeItem(SESI_LOGIN_STORAGE_KEY);
+      window.location.replace('index.html');
+      return;
+    }
     renderSidebar(activePage);
     syncBadgeSidebar_();
     if (typeof onReady === 'function') onReady(userAktif);
@@ -217,6 +263,7 @@ function initPage(activePage, onReady) {
     window.location.replace('index.html');
   }
 }
+
 const CACHE_PREFIX = 'k3_cache_v1_';
 
 function getCache_(key) {
@@ -250,6 +297,7 @@ async function fetchWithCache_(cacheKey, payload, { force = false, onUpdate = nu
 
   const ambilDariServer_ = async () => {
     const res = await callApi(payload);
+    if (res && res.status === 'unauthorized') return cached || [];
     const dataBaru = Array.isArray(res?.data) ? res.data : [];
     const lamaStr = JSON.stringify(cached);
     const baruStr = JSON.stringify(dataBaru);
