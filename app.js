@@ -215,6 +215,10 @@ function renderSidebar(activePage) {
           </a>
         </div>
 
+        <a href="dokumen.html" class="menu-item-btn ${activePage === 'dokumen' ? 'active' : ''}">
+          <span class="menu-label-left">📚 <span>SOP / IK / Regulasi</span></span>
+        </a>
+
         ${isRootUser_() ? `
         <a href="pembukuan.html" class="menu-item-btn ${activePage === 'pembukuan' ? 'active' : ''}">
           <span class="menu-label-left">📒 <span>Pembukuan</span></span>
