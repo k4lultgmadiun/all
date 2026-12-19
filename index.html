@@ -3,52 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LOGIN</title>
+  <title>Login - Portal K3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
-      --ink-primary: #0f172a;
-      --ink-secondary: #475569;
-      --ink-muted: #64748b;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #94a3b8;
       --accent: #0f766e;
-      --accent-hover: #115e59;
+      --accent-hover: #0d5f59;
       --accent-soft: #f0fdfa;
+      --accent-ring: rgba(15, 118, 110, 0.18);
       --danger: #dc2626;
       --danger-soft: #fef2f2;
-      --border-subtle: #e2e8f0;
-      --ring-accent: rgba(15, 118, 110, 0.16);
+      --border: #e2e8f0;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        radial-gradient(circle at 10% 0%, rgba(15, 118, 110, 0.08), transparent 42%),
-        radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.07), transparent 38%),
-        var(--bg-canvas);
-      color: var(--ink-primary);
-      padding: 28px 14px 48px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(15, 118, 110, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.10), transparent 40%),
+        radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 24px 16px;
     }
 
     .login-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 390px;
       background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 32px 28px;
-      box-shadow: 0 16px 35px -18px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 22px;
+      padding: 36px 30px 32px;
+      box-shadow:
+        0 20px 45px -20px rgba(15, 23, 42, 0.18),
+        0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0f766e, #14b8a6, #0284c7);
     }
 
     .login-card.shake {
@@ -61,71 +80,35 @@
       40%, 80% { transform: translateX(7px); }
     }
 
-    .form-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      margin-bottom: 6px;
+    .brand-header {
+      text-align: center;
+      margin-bottom: 28px;
     }
 
-    .form-control {
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--surface-soft);
-      padding: 10px 13px;
-      font-size: 0.9rem;
-      color: var(--ink-primary);
-      transition: all 0.18s ease;
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -8px rgba(15, 118, 110, 0.55);
     }
 
-    .form-control:hover {
-      border-color: #cbd5e1;
-      background-color: #ffffff;
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 4px;
     }
 
-    .form-control:focus {
-      background-color: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3.5px var(--ring-accent);
-    }
-
-    .form-control.is-invalid {
-      border-color: var(--danger);
-      background-color: var(--danger-soft);
-    }
-
-    .btn-accent {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      border-radius: 10px;
-      transition: all 0.18s ease;
-    }
-
-    .btn-accent:hover, .btn-accent:focus {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    .btn-accent:disabled {
-      opacity: 0.7;
-      transform: none;
-    }
-
-    .toggle-pass-btn {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      cursor: pointer;
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: var(--ink-2);
     }
 
     .alert-gagal-box {
@@ -139,13 +122,137 @@
       color: #991b1b;
       font-size: 0.82rem;
       font-weight: 500;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      line-height: 1.4;
     }
 
     .alert-gagal-box.show {
       display: flex;
     }
 
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--ink-3);
+      display: flex;
+      pointer-events: none;
+      transition: color 0.18s ease;
+    }
+
+    .form-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px 42px 11px 40px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    .form-input:hover {
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+
+    .form-input:focus {
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-ring);
+    }
+
+    .input-wrap:focus-within .input-icon {
+      color: var(--accent);
+    }
+
+    .form-input.is-invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .form-input.is-invalid:focus {
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle-pass-btn:hover {
+      color: var(--ink);
+      background: #f1f5f9;
+    }
+
+    .btn-login {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -10px rgba(15, 118, 110, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 24px -10px rgba(15, 118, 110, 0.72);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .card-footer-note {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ink-3);
+    }
+
+    /* Toast */
     .toast-container-k3 {
       position: fixed;
       top: 20px;
@@ -160,14 +267,14 @@
       display: flex;
       align-items: flex-start;
       gap: 11px;
-      min-width: 270px;
-      max-width: 350px;
+      min-width: 260px;
+      max-width: 340px;
       padding: 13px 15px;
       border-radius: 14px;
       background: #ffffff;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-left: 5px solid var(--danger);
-      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.22);
       transform: translateX(120%);
       opacity: 0;
       transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -201,11 +308,12 @@
       color: var(--accent);
     }
 
+    /* Loading Overlay */
     .loading-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(5px);
       z-index: 9999;
       display: none;
       align-items: center;
@@ -219,19 +327,19 @@
 
     .loading-card {
       background: var(--surface);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 28px 32px;
-      max-width: 340px;
+      max-width: 320px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.4);
+      box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.4);
     }
 
     .loading-spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid var(--accent-soft);
+      width: 42px;
+      height: 42px;
+      border: 3.5px solid var(--accent-soft);
       border-top-color: var(--accent);
       border-radius: 50%;
       margin: 0 auto 14px;
@@ -241,16 +349,21 @@
     @keyframes putarSpinner { to { transform: rotate(360deg); } }
 
     .loading-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      color: var(--ink-primary);
+      color: var(--ink);
       margin-bottom: 4px;
     }
 
     .loading-desc {
-      font-size: 0.84rem;
-      color: var(--ink-secondary);
-      margin: 0;
+      font-size: 0.83rem;
+      color: var(--ink-2);
+    }
+
+    @media (max-width: 420px) {
+      .login-card { padding: 30px 22px 26px; }
+      .toast-container-k3 { right: 12px; left: 12px; top: 12px; }
+      .toast-k3 { min-width: 0; max-width: 100%; }
     }
   </style>
 </head>
@@ -268,9 +381,18 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container-k3"></div>
 
-  <!-- Halaman Login -->
-  <div id="halamanLogin" class="login-card">
-    <h1 class="h4 fw-bold text-center mb-4">LOGIN</h1>
+  <!-- Card Login -->
+  <main id="halamanLogin" class="login-card">
+    <div class="brand-header">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Selamat Datang</h1>
+      <p class="brand-subtitle">Silakan masuk untuk melanjutkan</p>
+    </div>
 
     <div id="alertGagalBox" class="alert-gagal-box" role="alert">
       <span style="font-weight:700;">!</span>
@@ -278,20 +400,49 @@
     </div>
 
     <form id="formLoginNip" onsubmit="tanganiLoginNip(event)" autocomplete="off">
-      <div class="mb-3">
-        <label for="loginNip" class="form-label">User</label>
-        <input type="text" id="loginNip" class="form-control" required>
-      </div>
-      <div class="mb-4">
-        <label for="loginPassword" class="form-label">Password</label>
-        <div class="position-relative">
-          <input type="password" id="loginPassword" class="form-control pe-5" required>
-          <button type="button" id="btnTogglePass" class="toggle-pass-btn" onclick="toggleLihatPassword()">Lihat</button>
+      <div class="field-group">
+        <label for="loginNip" class="field-label">User</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input type="text" id="loginNip" class="form-input" placeholder="Masukkan user / NIP" required autofocus>
         </div>
       </div>
-      <button type="submit" id="btnLoginSubmit" class="btn btn-accent w-100 py-2">Login</button>
+
+      <div class="field-group">
+        <label for="loginPassword" class="field-label">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password" required>
+          <button type="button" id="btnTogglePass" class="toggle-pass-btn" aria-label="Lihat password" onclick="toggleLihatPassword()">
+            <svg id="iconEyeOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg id="iconEyeOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" x2="22" y1="2" y2="22"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btnLoginSubmit" class="btn-login">Masuk</button>
     </form>
-  </div>
+
+    <div class="card-footer-note">PT PLN (Persero) · Akses Terproteksi</div>
+  </main>
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwZTlSkqEx4xMVNIv96optV7ZerR7fmrWg3aHtEuTRaJl6LPAQZZLBt6MQ29vVMriJj3g/exec';
@@ -299,10 +450,14 @@
 
     function toggleLihatPassword() {
       const passEl = document.getElementById('loginPassword');
+      const eyeOpen = document.getElementById('iconEyeOpen');
+      const eyeOff = document.getElementById('iconEyeOff');
       const btn = document.getElementById('btnTogglePass');
       const isPass = passEl.type === 'password';
       passEl.type = isPass ? 'text' : 'password';
-      btn.textContent = isPass ? 'Tutup' : 'Lihat';
+      eyeOpen.style.display = isPass ? 'none' : 'block';
+      eyeOff.style.display = isPass ? 'block' : 'none';
+      btn.setAttribute('aria-label', isPass ? 'Sembunyikan password' : 'Lihat password');
     }
 
     function tampilkanLoading(aktif, judul = 'Memverifikasi...', desc = 'Mohon tunggu sebentar.') {
@@ -319,7 +474,7 @@
       toast.innerHTML = `
         <div class="toast-k3-icon">${tipe === 'success' ? '✓' : '!'}</div>
         <div>
-          <div class="fw-bold" style="font-size:0.84rem;color:#0f172a;">${judul}</div>
+          <div style="font-size:0.84rem;font-weight:700;color:#0f172a;margin-bottom:2px;">${judul}</div>
           <div style="font-size:0.78rem;color:#475569;line-height:1.35;">${pesan}</div>
         </div>
       `;
@@ -411,13 +566,13 @@
         } else {
           tampilkanLoading(false);
           btn.disabled = false;
-          btn.textContent = 'Login';
+          btn.textContent = 'Masuk';
           tampilkanGagal(data.message || 'User atau Password salah.');
         }
       } catch (err) {
         tampilkanLoading(false);
         btn.disabled = false;
-        btn.textContent = 'Login';
+        btn.textContent = 'Masuk';
         tampilkanGagal('Gagal terhubung ke server: ' + err.message);
       }
     }
