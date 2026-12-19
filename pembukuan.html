@@ -1049,7 +1049,7 @@
     function lapRenderTtd_() {
       const wrap = document.getElementById('lapTtdContainer');
       const userOptions = '<option value="">-- Pilih User (Sheet: user) --</option>' +
-        pbUsersCache.map((u, idx) => `<option value="${idx}">${esc(toTitleCase_(u.nama))}${u.jabatan ? ' — ' + esc(u.jabatan) : ''}</option>`).join('');
+        pbUsersCache.map((u, idx) => `<option value="${idx}">${esc(toTitleCase_(u.nama))}${u.jabatan ? ' — ' + esc(toTitleCase_(u.jabatan)) : ''}</option>`).join('');
 
       wrap.innerHTML = lapSigners.map((s, i) => `
         <div class="row g-2 align-items-end border rounded p-2 bg-white">
@@ -1068,7 +1068,7 @@
           </div>
           <div class="col-md-3">
             <label class="form-label small mb-1">Jabatan</label>
-            <input type="text" class="form-control form-control-sm" value="${esc(s.jabatan)}" placeholder="Contoh: TL K3LK ULTG Madiun" oninput="lapSigners[${i}].jabatan=this.value">
+            <input type="text" class="form-control form-control-sm" value="${esc(toTitleCase_(s.jabatan))}" placeholder="Contoh: TL K3LK ULTG Madiun" oninput="lapSigners[${i}].jabatan=this.value" onblur="this.value=toTitleCase_(this.value); lapSigners[${i}].jabatan=this.value;">
           </div>
           <div class="col-md-3">
             <label class="form-label small mb-1">Nama (Kapital Tiap Kata)</label>
@@ -1093,7 +1093,7 @@
       if (!u) return;
       lapSigners[idx].userIdx = userIdx;
       lapSigners[idx].nama = toTitleCase_(u.nama || '');
-      lapSigners[idx].jabatan = u.jabatan || '';
+      lapSigners[idx].jabatan = toTitleCase_(u.jabatan || '');
       lapRenderTtd_();
     }
 
@@ -1109,7 +1109,7 @@
 
     function lapFormatSignerJabatanHtml_(s) {
       const prefix = s.showMengetahui ? String(s.prefix || 'Mengetahui').trim() : '';
-      const jab = String(s.jabatan || '').trim();
+      const jab = toTitleCase_(s.jabatan || '');
       if (prefix && jab) return `<div>${esc(prefix)}</div><div>${esc(jab)}</div>`;
       if (prefix) return `<div>${esc(prefix)}</div>`;
       return `<div>${esc(jab)}</div>`;
