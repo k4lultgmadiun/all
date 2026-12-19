@@ -95,7 +95,7 @@
               <button type="button" class="kat-pill" onclick="setFilterKategori('Lainnya', this)">Lainnya</button>
             </div>
             <div class="d-flex gap-2">
-              <input type="text" id="inputCariDok" class="form-control form-control-sm" placeholder="Cari judul / nomor..." style="min-width:210px;" oninput="renderTabelDokumen()">
+              <input type="search" id="inputCariDok" class="form-control form-control-sm" autocomplete="off" placeholder="Cari judul / nomor..." style="min-width:210px;" oninput="renderTabelDokumen()">
               <button type="button" class="btn btn-sm btn-outline-secondary" onclick="muatDokumen(true)" title="Muat ulang">↻</button>
             </div>
           </div>
@@ -201,20 +201,33 @@
           document.getElementById('areaBtnTambahDok').innerHTML =
             `<button type="button" class="btn btn-sm btn-success" onclick="bukaModalTambah()">+ Tambah Dokumen</button>`;
         }
-        muatDokumen(false);
+        muatDokumen(true);
       });
     });
 
     async function muatDokumen(force = false) {
       if (force) setLoading(true, 'Memuat Dokumen...', 'Mengambil data SOP / IK / Regulasi terbaru.');
       try {
-        dataDokumen = await fetchWithCache_('dokumen', { action: 'get_dokumen' }, {
-          force,
-          onUpdate: (baru) => {
-            dataDokumen = baru;
+        if (!force) {
+          const cached = getCache_('dokumen');
+          if (Array.isArray(cached) && cached.length > 0) {
+            dataDokumen = cached;
             renderTabelDokumen();
           }
-        });
+        }
+
+        const res = await callApi({ action: 'get_dokumen' });
+        if (res && res.status === 'unauthorized') return;
+
+        if (res && res.status === 'error') {
+          document.getElementById('tbodyDokumen').innerHTML =
+            `<tr><td colspan="6" class="text-center text-danger py-4">Server error: ${esc(res.message || 'Gagal membaca data dokumen.')}</td></tr>`;
+          return;
+        }
+
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        dataDokumen = rows;
+        setCache_('dokumen', rows);
         renderTabelDokumen();
       } catch (err) {
         document.getElementById('tbodyDokumen').innerHTML =
@@ -231,8 +244,17 @@
       renderTabelDokumen();
     }
 
+    function resetFilterDokumen() {
+      filterKategori = 'SEMUA';
+      document.getElementById('inputCariDok').value = '';
+      const firstPill = document.querySelector('#filterKatGroup .kat-pill');
+      document.querySelectorAll('#filterKatGroup .kat-pill').forEach(el => el.classList.remove('active'));
+      if (firstPill) firstPill.classList.add('active');
+      renderTabelDokumen();
+    }
+
     function getBadgeKategori_(kat) {
-      const k = String(kat || '').toLowerCase();
+      const k = String(kat || '').trim().toLowerCase();
       if (k === 'sop') return 'badge-sop';
       if (k === 'ik') return 'badge-ik';
       if (k === 'regulasi') return 'badge-regulasi';
@@ -241,36 +263,42 @@
 
     function renderTabelDokumen() {
       const q = (document.getElementById('inputCariDok').value || '').trim().toLowerCase();
+      const normKat = (v) => String(v || '').trim().toLowerCase();
+
       document.getElementById('statTotalDok').textContent = dataDokumen.length;
-      document.getElementById('statSOP').textContent = dataDokumen.filter(d => String(d.kategori).toUpperCase() === 'SOP').length;
-      document.getElementById('statIK').textContent = dataDokumen.filter(d => String(d.kategori).toUpperCase() === 'IK').length;
-      document.getElementById('statRegulasi').textContent = dataDokumen.filter(d => String(d.kategori).toLowerCase() === 'regulasi').length;
+      document.getElementById('statSOP').textContent = dataDokumen.filter(d => normKat(d.kategori) === 'sop').length;
+      document.getElementById('statIK').textContent = dataDokumen.filter(d => normKat(d.kategori) === 'ik').length;
+      document.getElementById('statRegulasi').textContent = dataDokumen.filter(d => normKat(d.kategori) === 'regulasi').length;
 
       const filtered = dataDokumen.filter(d => {
-        const cocokKat = filterKategori === 'SEMUA' || String(d.kategori).toLowerCase() === filterKategori.toLowerCase();
+        const cocokKat = filterKategori === 'SEMUA' || normKat(d.kategori) === normKat(filterKategori);
         const teks = [d.judul, d.nomorDokumen, d.keterangan, d.versi, d.kategori].join(' ').toLowerCase();
         return cocokKat && (!q || teks.includes(q));
       });
 
       const tbody = document.getElementById('tbodyDokumen');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada dokumen yang sesuai.</td></tr>`;
+        if (dataDokumen.length > 0 && (filterKategori !== 'SEMUA' || q)) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada dokumen yang cocok dengan filter. <button type="button" class="btn btn-sm btn-link p-0 align-baseline" onclick="resetFilterDokumen()">Reset filter</button></td></tr>`;
+        } else {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada dokumen yang tersimpan di server.</td></tr>`;
+        }
         return;
       }
 
       const root = isRootUser_();
-      tbody.innerHTML = filtered.map(d => `
+      tbody.innerHTML = filtered.map((d, idx) => `
         <tr>
-          <td class="ps-3">${esc(d.no)}</td>
+          <td class="ps-3">${esc(d.no || idx + 1)}</td>
           <td>
-            <div class="fw-semibold">${esc(d.judul)}</div>
+            <div class="fw-semibold">${esc(d.judul || '-')}</div>
             ${d.keterangan ? `<div class="small text-muted">${esc(d.keterangan)}</div>` : ''}
           </td>
           <td><span class="badge rounded-pill ${getBadgeKategori_(d.kategori)}">${esc(d.kategori || '-')}</span></td>
           <td>${esc(d.nomorDokumen || '-')}</td>
           <td>${esc(d.versi || '-')}</td>
           <td class="text-end text-nowrap pe-3">
-            <a href="${esc(d.fileUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Buka</a>
+            ${d.fileUrl ? `<a href="${esc(d.fileUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Buka</a>` : `<span class="small text-muted me-2">Tanpa link</span>`}
             ${root ? `
               <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bukaModalEdit(${d.rowNumber})">Edit</button>
               <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusDokumen(${d.rowNumber}, '${escAttr(d.judul)}')">Hapus</button>
