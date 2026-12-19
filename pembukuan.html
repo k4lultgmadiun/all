@@ -29,6 +29,7 @@
           <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Transaksi</div><div class="kpi-value" id="pbTotalCount">0</div></div></div>
         </div>
 
+        <!-- INPUT TRANSAKSI PEMBUKUAN -->
         <div class="panel-card">
           <div id="pbEditBanner" class="alert alert-warning d-none justify-content-between align-items-center py-2 px-3 mb-3">
             <span class="small fw-semibold">✏️ Mode Edit Transaksi No. <strong id="pbEditNoLabel">-</strong></span>
@@ -41,7 +42,14 @@
               <div class="col-md-3"><label class="form-label">Tanggal *</label><input type="datetime-local" id="pbTanggal" class="form-control" required></div>
               <div class="col-md-2"><label class="form-label">Jenis *</label><select id="pbJenis" class="form-select" required><option value="In">In (Masuk)</option><option value="Out">Out (Keluar)</option></select></div>
               <div class="col-md-3"><label class="form-label">Jumlah (Rp) *</label><input type="number" id="pbJumlah" class="form-control" min="0" step="1" placeholder="2750000" required></div>
-              <div class="col-md-4"><label class="form-label">Pos Anggaran *</label><input type="text" id="pbPosAnggaran" class="form-control" list="pbPosList" placeholder="Contoh: ULTG Madiun" required><datalist id="pbPosList"></datalist></div>
+              <div class="col-md-4">
+                <label class="form-label d-flex justify-content-between align-items-center">
+                  <span>Pos Anggaran *</span>
+                  <a href="#panelPosAnggaran" class="small text-decoration-none fw-medium">Kelola Pos</a>
+                </label>
+                <input type="text" id="pbPosAnggaran" class="form-control" list="pbPosList" placeholder="Pilih atau ketik Pos Anggaran" required>
+                <datalist id="pbPosList"></datalist>
+              </div>
               <div class="col-12"><label class="form-label">Keterangan *</label><input type="text" id="pbKeterangan" class="form-control" placeholder="Contoh: Dana masuk dari mas aria" required></div>
             </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
@@ -54,10 +62,11 @@
           </form>
         </div>
 
+        <!-- DATA TRANSAKSI PEMBUKUAN -->
         <div class="panel-card">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0">Data Pembukuan (Sheet: uud)</h2>
-            <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataPembukuan(true)">Refresh</button>
+            <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataPembukuan(true); muatDataDana(true);">Refresh</button>
           </div>
           <div class="row g-2 mb-3">
             <div class="col-md-5"><input type="search" id="pbFilterCari" class="form-control" placeholder="Cari keterangan / pos anggaran..." oninput="pbRenderTable()"></div>
@@ -71,6 +80,64 @@
             </table>
           </div>
         </div>
+
+        <!-- KELOLA POS ANGGARAN (SHEET: dana) -->
+        <div class="panel-card" id="panelPosAnggaran">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-0">Pos Anggaran (Sheet: dana)</h2>
+              <div class="small text-muted">Format kolom: No, Nama Pos Anggaran, Saldo</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-accent" onclick="muatDataDana(true)">Refresh Pos</button>
+          </div>
+
+          <div id="danaEditBanner" class="alert alert-warning d-none justify-content-between align-items-center py-2 px-3 mb-3">
+            <span class="small fw-semibold">✏️ Mode Edit Pos Anggaran No. <strong id="danaEditNoLabel">-</strong></span>
+            <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2" onclick="danaBatalEdit()">Batal Edit</button>
+          </div>
+
+          <form id="formDana" onsubmit="danaSimpan(event)" class="mb-3">
+            <input type="hidden" id="danaEditRow" value="">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label">Nama Pos Anggaran *</label>
+                <input type="text" id="danaNama" class="form-control" placeholder="Contoh: ULTG Madiun" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Saldo (Rp) *</label>
+                <input type="number" id="danaSaldo" class="form-control" step="1" placeholder="0" value="0" required>
+              </div>
+              <div class="col-md-3 d-flex gap-2">
+                <button type="submit" id="danaBtnSubmit" class="btn btn-accent flex-grow-1">Tambah Pos</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="danaBatalEdit()">Reset</button>
+              </div>
+            </div>
+            <div id="danaStatusMsg" class="small fw-semibold mt-2"></div>
+          </form>
+
+          <div class="table-responsive">
+            <table class="table table-hover table-custom align-middle mb-0">
+              <thead>
+                <tr>
+                  <th style="width:70px;">NO</th>
+                  <th>NAMA POS ANGGARAN</th>
+                  <th class="text-end">SALDO</th>
+                  <th class="text-center" style="width:90px;">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="danaTableBody">
+                <tr><td colspan="4" class="text-center text-muted py-4">Memuat data pos anggaran...</td></tr>
+              </tbody>
+              <tfoot>
+                <tr class="fw-bold table-light">
+                  <td colspan="2" class="text-end">Total Saldo Pos Anggaran</td>
+                  <td class="text-end text-primary text-nowrap" id="danaTotalSaldo">Rp 0</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
       </main>
     </div>
   </div>
@@ -78,11 +145,13 @@
   <script src="app.js"></script>
   <script>
     let pbDataCache = [];
+    let danaDataCache = [];
 
     function pbSetDefaultTanggal_() {
       const now = new Date(), p = n => String(n).padStart(2, '0');
       document.getElementById('pbTanggal').value = `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}T${p(now.getHours())}:${p(now.getMinutes())}`;
     }
+
     function pbToDatetimeLocal_(str) {
       const s = String(str || '').trim(); if (!s) return '';
       const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
@@ -90,14 +159,24 @@
       const d = new Date(s), p = n => String(n).padStart(2, '0');
       return isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
+
+    function sinkronOpsiPosAnggaran_() {
+      const fromDana = danaDataCache.map(r => String(r.nama || '').trim()).filter(Boolean);
+      const fromPb = pbDataCache.map(r => String(r.posAnggaran || '').trim()).filter(Boolean);
+      const posSet = [...new Set([...fromDana, ...fromPb])].sort((a, b) => a.localeCompare(b, 'id'));
+
+      document.getElementById('pbPosList').innerHTML = posSet.map(p => `<option value="${esc(p)}">`).join('');
+
+      const sel = document.getElementById('pbFilterPos');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Semua Pos Anggaran</option>' + posSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      if (posSet.includes(prev)) sel.value = prev;
+    }
+
     async function muatDataPembukuan(force = false) {
       const apply = (data) => {
         pbDataCache = Array.isArray(data) ? data : [];
-        const posSet = [...new Set(pbDataCache.map(r => r.posAnggaran).filter(Boolean))].sort();
-        document.getElementById('pbPosList').innerHTML = posSet.map(p => `<option value="${esc(p)}">`).join('');
-        const sel = document.getElementById('pbFilterPos'), prev = sel.value;
-        sel.innerHTML = '<option value="">Semua Pos Anggaran</option>' + posSet.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-        if (posSet.includes(prev)) sel.value = prev;
+        sinkronOpsiPosAnggaran_();
         pbRenderTable();
       };
       try {
@@ -107,6 +186,7 @@
         document.getElementById('pbTableBody').innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat data pembukuan.</td></tr>';
       }
     }
+
     function pbRenderTable() {
       const q = (document.getElementById('pbFilterCari').value || '').toLowerCase();
       const fJenis = document.getElementById('pbFilterJenis').value, fPos = document.getElementById('pbFilterPos').value;
@@ -124,6 +204,7 @@
         return `<tr><td>${esc(r.no)}</td><td class="text-nowrap">${esc(r.tanggal)}</td><td><span class="badge ${isIn?'bg-success-subtle text-success':'bg-danger-subtle text-danger'}">${esc(r.jenis)}</span></td><td>${esc(r.keterangan)}</td><td class="text-end fw-semibold ${isIn?'text-success':'text-danger'} text-nowrap">${formatRupiah_(r.jumlah)}</td><td>${esc(r.posAnggaran)}</td><td class="text-center text-nowrap"><div class="d-inline-flex gap-1"><button type="button" class="btn-icon btn-icon-edit" onclick="pbMulaiEdit(${idx})">✏️</button><button type="button" class="btn-icon btn-icon-del" onclick="pbHapus(${idx})">🗑</button></div></td></tr>`;
       }).join('');
     }
+
     function pbMulaiEdit(idx) {
       const r = pbDataCache[idx]; if (!r) return;
       document.getElementById('pbEditRow').value = r.rowNumber;
@@ -137,6 +218,7 @@
       document.getElementById('pbBtnSubmit').textContent = 'Simpan Perubahan';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
     function pbBatalEdit() {
       document.getElementById('pbEditRow').value = '';
       document.getElementById('pbEditBanner').classList.replace('d-flex', 'd-none');
@@ -144,6 +226,7 @@
       document.getElementById('formPembukuan').reset();
       pbSetDefaultTanggal_();
     }
+
     async function pbSimpan(e) {
       e.preventDefault();
       const editRow = document.getElementById('pbEditRow').value, isEdit = !!editRow;
@@ -153,15 +236,121 @@
         const st = document.getElementById('pbStatusMsg');
         st.className = res.status === 'success' ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
         st.textContent = res.message || '';
-        if (res.status === 'success') { pbBatalEdit(); await muatDataPembukuan(true); }
+        if (res.status === 'success') {
+          pbBatalEdit();
+          await Promise.all([muatDataPembukuan(true), muatDataDana(true)]);
+        }
       } finally { setLoading(false); }
     }
+
     async function pbHapus(idx) {
       const r = pbDataCache[idx]; if (!r) return;
       if (!await tampilConfirmHapus('Hapus Transaksi?', `Transaksi No. <strong>${esc(r.no)}</strong> (${esc(r.keterangan)} - ${formatRupiah_(r.jumlah)}) akan dihapus.`)) return;
       setLoading(true);
-      try { const res = await callApi({ action: 'hapus_pembukuan', rowNumber: r.rowNumber }); if (res.status === 'success') await muatDataPembukuan(true); else alert(res.message || 'Gagal menghapus.'); }
-      finally { setLoading(false); }
+      try {
+        const res = await callApi({ action: 'hapus_pembukuan', rowNumber: r.rowNumber });
+        if (res.status === 'success') await Promise.all([muatDataPembukuan(true), muatDataDana(true)]);
+        else alert(res.message || 'Gagal menghapus.');
+      } finally { setLoading(false); }
+    }
+
+    // === CRUD POS ANGGARAN (SHEET: dana) ===
+    async function muatDataDana(force = false) {
+      const apply = (data) => {
+        danaDataCache = Array.isArray(data) ? data : [];
+        sinkronOpsiPosAnggaran_();
+        danaRenderTable();
+      };
+      try {
+        const data = await fetchWithCache_('dana', { action: 'get_dana' }, { force, onUpdate: apply });
+        apply(data);
+      } catch (e) {
+        document.getElementById('danaTableBody').innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Gagal memuat data pos anggaran.</td></tr>';
+      }
+    }
+
+    function danaRenderTable() {
+      const tbody = document.getElementById('danaTableBody');
+      if (!danaDataCache.length) {
+        document.getElementById('danaTotalSaldo').textContent = formatRupiah_(0);
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Belum ada pos anggaran di sheet "dana".</td></tr>';
+        return;
+      }
+      let totalSaldo = 0;
+      tbody.innerHTML = danaDataCache.map((r, idx) => {
+        const saldo = Number(r.saldo || 0);
+        totalSaldo += saldo;
+        const saldoClass = saldo < 0 ? 'text-danger' : 'text-success';
+        return `<tr>
+          <td>${esc(r.no)}</td>
+          <td class="fw-medium">${esc(r.nama)}</td>
+          <td class="text-end fw-semibold ${saldoClass} text-nowrap">${formatRupiah_(saldo)}</td>
+          <td class="text-center text-nowrap">
+            <div class="d-inline-flex gap-1">
+              <button type="button" class="btn-icon btn-icon-edit" onclick="danaMulaiEdit(${idx})">✏️</button>
+              <button type="button" class="btn-icon btn-icon-del" onclick="danaHapus(${idx})">🗑</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+      document.getElementById('danaTotalSaldo').textContent = formatRupiah_(totalSaldo);
+    }
+
+    function danaMulaiEdit(idx) {
+      const r = danaDataCache[idx]; if (!r) return;
+      document.getElementById('danaEditRow').value = r.rowNumber;
+      document.getElementById('danaEditNoLabel').textContent = r.no;
+      document.getElementById('danaEditBanner').classList.replace('d-none', 'd-flex');
+      document.getElementById('danaNama').value = r.nama || '';
+      document.getElementById('danaSaldo').value = Number(r.saldo || 0);
+      document.getElementById('danaBtnSubmit').textContent = 'Simpan Perubahan';
+      document.getElementById('panelPosAnggaran').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function danaBatalEdit() {
+      document.getElementById('danaEditRow').value = '';
+      document.getElementById('danaEditBanner').classList.replace('d-flex', 'd-none');
+      document.getElementById('danaBtnSubmit').textContent = 'Tambah Pos';
+      document.getElementById('formDana').reset();
+      document.getElementById('danaSaldo').value = '0';
+      document.getElementById('danaStatusMsg').textContent = '';
+    }
+
+    async function danaSimpan(e) {
+      e.preventDefault();
+      const editRow = document.getElementById('danaEditRow').value;
+      const isEdit = !!editRow;
+      const nama = document.getElementById('danaNama').value.trim();
+      const saldo = Number(document.getElementById('danaSaldo').value || 0);
+      if (!nama) return;
+
+      setLoading(true);
+      try {
+        const res = await callApi({
+          action: isEdit ? 'edit_dana' : 'simpan_dana',
+          rowNumber: editRow,
+          nama,
+          saldo
+        });
+        const st = document.getElementById('danaStatusMsg');
+        st.className = res.status === 'success' ? 'small fw-semibold text-success' : 'small fw-semibold text-danger';
+        st.textContent = res.message || '';
+        if (res.status === 'success') {
+          danaBatalEdit();
+          await muatDataDana(true);
+        }
+      } finally { setLoading(false); }
+    }
+
+    async function danaHapus(idx) {
+      const r = danaDataCache[idx]; if (!r) return;
+      if (!await tampilConfirmHapus('Hapus Pos Anggaran?', `Pos Anggaran <strong>${esc(r.nama)}</strong> (Saldo: ${formatRupiah_(r.saldo)}) akan dihapus dari sheet "dana".`)) return;
+      setLoading(true);
+      try {
+        const res = await callApi({ action: 'hapus_dana', rowNumber: r.rowNumber });
+        if (res.status === 'success') await muatDataDana(true);
+        else alert(res.message || 'Gagal menghapus pos anggaran.');
+      } finally { setLoading(false); }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -169,6 +358,7 @@
         if (!isRootUser_()) { alert('Menu Pembukuan hanya untuk user root.'); window.location.replace('beranda.html'); return; }
         pbSetDefaultTanggal_();
         muatDataPembukuan();
+        muatDataDana();
       });
     });
   </script>
