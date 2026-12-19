@@ -112,7 +112,7 @@
                   <th style="width:120px;">Kategori</th>
                   <th>Nomor Dokumen</th>
                   <th style="width:110px;">Tahun/Versi</th>
-                  <th style="width:190px;" class="text-end pe-3">Aksi</th>
+                  <th style="width:125px;" class="text-end pe-3">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbodyDokumen">
@@ -298,10 +298,10 @@
           <td>${esc(d.nomorDokumen || '-')}</td>
           <td>${esc(d.versi || '-')}</td>
           <td class="text-end text-nowrap pe-3">
-            ${d.fileUrl ? `<a href="${esc(d.fileUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Buka</a>` : `<span class="small text-muted me-2">Tanpa link</span>`}
+            ${d.fileUrl ? `<a href="${esc(d.fileUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary py-1 px-2" title="Buka Dokumen">👁</a>` : `<span class="small text-muted me-1">-</span>`}
             ${root ? `
-              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="bukaModalEdit(${d.rowNumber})">Edit</button>
-              <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusDokumen(${d.rowNumber}, '${escAttr(d.judul)}')">Hapus</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="bukaModalEdit(${d.rowNumber})" title="Edit Dokumen">✏️</button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="hapusDokumen(${d.rowNumber}, '${escAttr(d.judul)}')" title="Hapus Dokumen">🗑</button>
             ` : ''}
           </td>
         </tr>
