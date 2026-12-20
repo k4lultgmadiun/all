@@ -9,6 +9,85 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="assets/css/pembukuan.css?v=3">
   
+  <style id="pembukuan-transaction-theme">
+    /* Tema transaksi: IN hijau, OUT merah.
+       Diletakkan setelah stylesheet eksternal agar aturan tombol tidak tertimpa. */
+    #panelInputPembukuan {
+      border-left: 6px solid #198754 !important;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+    #panelInputPembukuan.mode-in {
+      border-left-color: #198754 !important;
+      background-color: #f3fbf6 !important;
+    }
+    #panelInputPembukuan.mode-out {
+      border-left-color: #dc3545 !important;
+      background-color: #fff5f5 !important;
+    }
+
+    #pbJenis.jenis-in {
+      background-color: #d1e7dd !important;
+      border-color: #198754 !important;
+      color: #0f5132 !important;
+      font-weight: 700 !important;
+    }
+    #pbJenis.jenis-out {
+      background-color: #f8d7da !important;
+      border-color: #dc3545 !important;
+      color: #842029 !important;
+      font-weight: 700 !important;
+    }
+    #pbJumlah.jenis-in {
+      border-color: #198754 !important;
+      color: #146c43 !important;
+    }
+    #pbJumlah.jenis-out {
+      border-color: #dc3545 !important;
+      color: #b02a37 !important;
+    }
+
+    /* Paksa tombol simpan tetap berwarna meskipun ada aturan .btn dari CSS lain. */
+    #formPembukuan #pbBtnSubmit.btn-mode-in,
+    #formPembukuan #pbBtnSubmit.btn-mode-in:disabled {
+      background: #198754 !important;
+      background-color: #198754 !important;
+      border: 1px solid #198754 !important;
+      color: #fff !important;
+      opacity: 1 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 3px 8px rgba(25, 135, 84, .20) !important;
+    }
+    #formPembukuan #pbBtnSubmit.btn-mode-in:hover:not(:disabled) {
+      background: #157347 !important;
+      background-color: #157347 !important;
+      border-color: #146c43 !important;
+      color: #fff !important;
+    }
+    #formPembukuan #pbBtnSubmit.btn-mode-out,
+    #formPembukuan #pbBtnSubmit.btn-mode-out:disabled {
+      background: #dc3545 !important;
+      background-color: #dc3545 !important;
+      border: 1px solid #dc3545 !important;
+      color: #fff !important;
+      opacity: 1 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 3px 8px rgba(220, 53, 69, .20) !important;
+    }
+    #formPembukuan #pbBtnSubmit.btn-mode-out:hover:not(:disabled) {
+      background: #bb2d3b !important;
+      background-color: #bb2d3b !important;
+      border-color: #b02a37 !important;
+      color: #fff !important;
+    }
+    #pbJenisBadge.bg-success {
+      background-color: #198754 !important;
+      color: #fff !important;
+    }
+    #pbJenisBadge.bg-danger {
+      background-color: #dc3545 !important;
+      color: #fff !important;
+    }
+  </style>
 </head>
 <body>
   <div class="layout-wrapper">
