@@ -418,3 +418,113 @@ canvas.ba-sig-pad { border: 1px dashed #94a3b8; background: #fff; border-radius:
   .print-ttd-grid .print-ttd-card:last-child:nth-child(odd),
   .print-foto-grid .print-foto-item:last-child:nth-child(odd) { width: 60%; }
 }
+
+
+/* =========================================================
+   PEMBUKUAN: WARNA PANEL, JENIS, NOMINAL, DAN TOMBOL SIMPAN
+   Ditambahkan di akhir agar mengalahkan aturan CSS sebelumnya.
+   ========================================================= */
+
+#panelInputPembukuan.mode-in {
+  border-left: 6px solid #198754 !important;
+  background: #f3fbf6 !important;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+#panelInputPembukuan.mode-out {
+  border-left: 6px solid #dc3545 !important;
+  background: #fff5f5 !important;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+#panelInputPembukuan #pbJenis.jenis-in {
+  background-color: #d1e7dd !important;
+  border-color: #198754 !important;
+  color: #0f5132 !important;
+  font-weight: 700 !important;
+}
+
+#panelInputPembukuan #pbJenis.jenis-out {
+  background-color: #f8d7da !important;
+  border-color: #dc3545 !important;
+  color: #842029 !important;
+  font-weight: 700 !important;
+}
+
+#panelInputPembukuan #pbJumlah.jenis-in {
+  background-color: #fff !important;
+  border: 1px solid #198754 !important;
+  color: #146c43 !important;
+}
+
+#panelInputPembukuan #pbJumlah.jenis-out {
+  background-color: #fff !important;
+  border: 1px solid #dc3545 !important;
+  color: #b02a37 !important;
+}
+
+/* Tombol IN selalu hijau dengan tulisan putih */
+#panelInputPembukuan #pbBtnSubmit.btn-mode-in,
+#panelInputPembukuan #pbBtnSubmit.btn-mode-in:focus,
+#panelInputPembukuan #pbBtnSubmit.btn-mode-in:active {
+  background: #198754 !important;
+  background-color: #198754 !important;
+  border: 1px solid #198754 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 8px rgba(25, 135, 84, .2) !important;
+}
+
+#panelInputPembukuan #pbBtnSubmit.btn-mode-in:hover:not(:disabled) {
+  background: #157347 !important;
+  background-color: #157347 !important;
+  border-color: #146c43 !important;
+  color: #fff !important;
+}
+
+/* Tombol OUT selalu merah dengan tulisan putih */
+#panelInputPembukuan #pbBtnSubmit.btn-mode-out,
+#panelInputPembukuan #pbBtnSubmit.btn-mode-out:focus,
+#panelInputPembukuan #pbBtnSubmit.btn-mode-out:active {
+  background: #dc3545 !important;
+  background-color: #dc3545 !important;
+  border: 1px solid #dc3545 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 8px rgba(220, 53, 69, .2) !important;
+}
+
+#panelInputPembukuan #pbBtnSubmit.btn-mode-out:hover:not(:disabled) {
+  background: #bb2d3b !important;
+  background-color: #bb2d3b !important;
+  border-color: #b02a37 !important;
+  color: #fff !important;
+}
+
+/* Badge IN dan OUT */
+#panelInputPembukuan #pbJenisBadge.bg-success {
+  background-color: #198754 !important;
+  color: #fff !important;
+}
+
+#panelInputPembukuan #pbJenisBadge.bg-danger {
+  background-color: #dc3545 !important;
+  color: #fff !important;
+}
+
+/* Pertahankan warna tombol walaupun tombol sedang disabled/loading */
+#panelInputPembukuan #pbBtnSubmit.btn-mode-in:disabled {
+  background-color: #198754 !important;
+  border-color: #198754 !important;
+  color: #fff !important;
+  opacity: .85 !important;
+}
+
+#panelInputPembukuan #pbBtnSubmit.btn-mode-out:disabled {
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  color: #fff !important;
+  opacity: .85 !important;
+}
