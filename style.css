@@ -1,3 +1,4 @@
+
 :root {
   --bg-canvas: #eef2f6;
   --surface: #ffffff;
@@ -244,13 +245,77 @@ canvas.ba-sig-pad { border: 1px dashed #94a3b8; background: #fff; border-radius:
 .print-section-label { font-weight: 700; margin-top: 10px; margin-bottom: 6px; font-size: 10.5pt; color: #000; }
 .print-uraian { white-space: pre-line; line-height: 1.5; margin: 4px 0 18px; font-size: 10.5pt; color: #000; text-align: justify; }
 
-.print-ttd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 14px 0 18px; page-break-inside: avoid; }
-.print-ttd-card { text-align: center; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.print-ttd-grid .print-ttd-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
-.print-ttd-jabatan { font-weight: 700; font-size: 9.8pt; text-transform: uppercase; color: #000; word-break: break-word; }
-.print-ttd-sig-box { height: 64px; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
-.print-ttd-sig-box img { max-height: 62px; max-width: 155px; object-fit: contain; }
-.print-ttd-nama { font-weight: 700; font-size: 10pt; text-decoration: underline; text-transform: uppercase; color: #000; word-break: break-word; }
+/* PERBAIKAN POSISI TANDA TANGAN BA */
+.print-ttd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0 18px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  align-items: start;
+}
+
+.print-ttd-card {
+  text-align: center;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.print-ttd-grid .print-ttd-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 50%;
+}
+
+.print-ttd-jabatan {
+  font-weight: 700;
+  font-size: 9.8pt;
+  text-transform: uppercase;
+  color: #000;
+  word-break: break-word;
+  line-height: 1.2;
+  height: 42pt;
+  min-height: 42pt;
+  flex: 0 0 42pt;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: center;
+}
+
+.print-ttd-sig-box {
+  height: 64px;
+  min-height: 64px;
+  flex: 0 0 64px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0;
+}
+
+.print-ttd-sig-box img {
+  max-height: 62px;
+  max-width: 155px;
+  object-fit: contain;
+}
+
+.print-ttd-nama {
+  font-weight: 700;
+  font-size: 10pt;
+  text-decoration: underline;
+  text-transform: uppercase;
+  color: #000;
+  word-break: break-word;
+  line-height: 1.2;
+  min-height: 14pt;
+  width: 100%;
+}
 
 .print-dokumentasi-section { margin-top: 22px; }
 .print-foto-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
@@ -259,14 +324,42 @@ canvas.ba-sig-pad { border: 1px dashed #94a3b8; background: #fff; border-radius:
 .print-foto-grid .print-foto-item:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
 
 #printArea { display: none; }
+
 @media print {
   @page { size: A4 portrait; margin: 12mm 14mm; }
+
   body { background: #fff !important; }
-  .layout-wrapper, .loading-overlay, .detail-alat-overlay, .confirm-overlay, .sidebar-backdrop { display: none !important; }
-  #printArea { display: block !important; width: 100%; }
-  #printArea .ba-doc-sheet { border: none; padding: 0; border-radius: 0; }
-  .print-dokumentasi-section { page-break-before: always; break-before: page; margin-top: 0; }
-  .print-dokumentasi-section .print-section-label { margin-top: 0; page-break-after: avoid; break-after: avoid; }
+
+  .layout-wrapper,
+  .loading-overlay,
+  .detail-alat-overlay,
+  .confirm-overlay,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+
+  #printArea {
+    display: block !important;
+    width: 100%;
+  }
+
+  #printArea .ba-doc-sheet {
+    border: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .print-dokumentasi-section {
+    page-break-before: always;
+    break-before: page;
+    margin-top: 0;
+  }
+
+  .print-dokumentasi-section .print-section-label {
+    margin-top: 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
 }
 
 /* OVERLAYS & MODALS */
@@ -310,6 +403,7 @@ canvas.ba-sig-pad { border: 1px dashed #94a3b8; background: #fff; border-radius:
 .confirm-actions .btn { flex: 1; border-radius: 10px; font-weight: 600; font-size: 0.86rem; padding: 9px 14px; }
 
 .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 1035; }
+
 @media (max-width: 991.98px) {
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }
