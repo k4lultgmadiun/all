@@ -224,7 +224,10 @@ function renderSidebar(activePage) {
         ${isRootUser_() ? `
         <a href="pembukuan.html" class="menu-item-btn ${activePage === 'pembukuan' ? 'active' : ''}">
           <span class="menu-label-left">📒 <span>Pembukuan</span></span>
-        </a>` : ''}
+        </a>
+        <button type="button" class="menu-item-btn" onclick="downloadBackupSourceCode()">
+          <span class="menu-label-left">💾 <span>Backup Source Code</span></span>
+        </button>` : ''}
       </nav>
 
       <div class="sidebar-footer">
@@ -249,6 +252,56 @@ function renderSidebar(activePage) {
 
   const topbarUnit = document.getElementById('topbarUnit');
   if (topbarUnit) topbarUnit.textContent = unitText;
+}
+
+/**
+ * BACKUP SOURCE CODE - KHUSUS ROOT
+ * Mengambil ZIP gabungan dari backend Apps Script.
+ */
+async function downloadBackupSourceCode() {
+  if (!isRootUser_()) {
+    alert('Akses ditolak. Fitur ini hanya untuk user ROOT.');
+    return;
+  }
+
+  const tombol = Array.from(document.querySelectorAll('#sidebarMount button'))
+    .find(el => (el.textContent || '').includes('Backup Source Code'));
+  const teksAwal = tombol ? tombol.innerHTML : '';
+
+  try {
+    if (tombol) {
+      tombol.disabled = true;
+      tombol.innerHTML = '<span class="menu-label-left">⏳ <span>Menyiapkan Backup...</span></span>';
+    }
+    setLoading(true, 'Menyiapkan Backup Source Code...', 'Mengambil source code GitHub dan Google Apps Script.');
+
+    const hasil = await callApi({ action: 'backup_source_code' });
+    if (!hasil || hasil.status !== 'success' || !hasil.fileBase64) {
+      throw new Error((hasil && (hasil.message || hasil.pesan)) || 'Backup gagal dibuat.');
+    }
+
+    const binary = atob(hasil.fileBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    const blob = new Blob([bytes], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = hasil.fileName || 'BACKUP_SOURCE_CODE.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (err) {
+    alert('Gagal membuat backup: ' + (err.message || err));
+  } finally {
+    setLoading(false);
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.innerHTML = teksAwal;
+    }
+  }
 }
 
 function initPage(activePage, onReady) {
